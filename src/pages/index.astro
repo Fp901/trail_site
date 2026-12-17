@@ -1,29 +1,27 @@
 ---
-// Home (/): experience model, CLAUDE.md Part 19; plan §6.1. Destination first: RoiSan Reserve,
-// then Rooiberg Wander as the way to experience it. Flow: hero → stats → trust strip → intro →
-// experiences (walks first) → landscape band → bush hospitality → lodges → itineraries → book.
-// Prices render from data only.
+// Home (/): experience model, CLAUDE.md Part 19; plan §6.1. Reworked after the 17 December 2026
+// design audit: the hero states the promise (walking among the Big Five, two armed guides, your
+// group only), each fact is said once, and five sections replace seven:
+//   hero + stats → why walk → experiences (walks large, the drive smaller) → how it works → book.
+// Bush hospitality and itineraries live on their own pages. Prices render from data only.
 import { Image } from 'astro:assets';
 import Layout from '../layouts/Layout.astro';
 import Section from '../components/Section.astro';
 import Hero from '../components/Hero.astro';
 import StatsBar from '../components/StatsBar.astro';
 import ExperienceCard from '../components/ExperienceCard.astro';
-import HospitalityCard from '../components/HospitalityCard.astro';
 import Testimonials from '../components/Testimonials.astro';
 import GoogleReview from '../components/GoogleReview.astro';
 import { bookHref, site, withBase } from '../data/site';
 import { experiences } from '../data/experiences';
-import { hospitality } from '../data/hospitality';
 import { publishedPartners } from '../data/partners';
-import { itineraries } from '../data/itineraries';
 import { wildlifeCounts } from '../data/wildlife';
 import heroImage from '../assets/images/hero-rooiberg-mountains-sunset.jpg';
-import bandPhoto from '../assets/images/rustwood-view.jpg';
-import introPhoto from '../assets/images/walking-route-3.jpg';
+import whyPhoto from '../assets/images/walking-route-2.jpg';
+import bandPhoto from '../assets/images/lodges/oukraal-hide-view.jpg';
 import { organizationSchema, webPageSchema, breadcrumbSchema, touristDestinationSchema } from '../data/schema';
 
-const title = 'Rooiberg Wander | Guided Walks in RoiSan Reserve, Waterberg';
+const title = 'Rooiberg Wander | Guided Big Five Walks in the Waterberg';
 const description = site.defaultDescription;
 
 const jsonLd = [
@@ -33,177 +31,162 @@ const jsonLd = [
   touristDestinationSchema,
 ];
 
-const trustSignals = ['100% malaria-free', 'FGASA qualified trail guides', 'Private departures for your group'];
-
-// Walks first: walking is what sets RoiSan apart (plan §6.1).
-const ordered = [...experiences].sort((a, b) => (a.kind === b.kind ? 0 : a.kind === 'walk' ? -1 : 1));
+const walks = experiences.filter((e) => e.kind === 'walk');
+const drives = experiences.filter((e) => e.kind === 'drive');
 const lodges = publishedPartners();
+
+const reasons = [
+  {
+    title: 'The bush comes closer',
+    text: 'On foot you notice what a vehicle drives past: fresh tracks in the sand, birdsong, the smell of the veld and the smaller life underfoot.',
+  },
+  {
+    title: 'Two armed guides, always',
+    text: 'Every walk is led by two qualified, armed trail guides under the Two-Man Rule. They read the terrain and the animals and set the pace.',
+  },
+  {
+    title: 'Your group only',
+    text: 'No strangers in the line. Each walk is a private departure for your own group of up to 8.',
+  },
+];
 ---
 
 <Layout title={title} description={description} path="/" navOverHero={true} jsonLd={jsonLd}>
   <Hero image={heroImage} imageAlt="Golden-hour light over the Waterberg mountains of RoiSan Reserve, Limpopo." />
   <StatsBar />
 
-  <div class="trust-bar">
-    <ul class="trust-bar__list">
-      {trustSignals.map((s) => <li>{s}</li>)}
-    </ul>
-  </div>
-
-  <Section bg="cream" labelledby="intro-heading">
-    <div class="home-intro max-w-none">
-      <p class="home-intro__eyebrow font-body text-2xs font-semibold uppercase tracking-[0.14em] text-green">
-        RoiSan Reserve · Waterberg
-      </p>
-      <h2 id="intro-heading" class="home-intro__head mt-4 font-display text-3xl text-earth sm:text-4xl md:text-5xl">
-        A private Big Five wilderness, on foot
-      </h2>
-      <p class="home-intro__p1 mt-6 max-w-2xl font-body text-lg leading-relaxed text-charcoal sm:text-xl">
-        RoiSan is around {site.terrainHa.toLocaleString('en-US')} hectares of mountain bushveld,
-        kloofs, plains and wetlands near Rooiberg in the Waterberg, about 2.5 hours from OR Tambo
-        International Airport. It holds more than {wildlifeCounts.mammals} mammal and
-        {wildlifeCounts.birds} bird species, and it is 100% malaria-free.
-      </p>
-      <div class="home-intro__media">
+  {/* Why walk: the promise, explained. RoiSan is introduced here, once. */}
+  <Section bg="cream" labelledby="why-heading">
+    <div class="why">
+      <div class="why__media">
         <Image
-          src={introPhoto}
-          alt="A trail guide crouches to point out fresh spoor on the path while guests look on."
-          class="home-intro__img"
-          widths={[400, 600, 800]}
-          sizes="(min-width: 768px) 40vw, 100vw"
+          src={whyPhoto}
+          alt="Guests following a guide along a footpath through dry Waterberg bushveld, hills on the horizon."
+          class="why__img"
+          widths={[480, 720, 960, 1200]}
+          sizes="(min-width: 1024px) 45vw, 100vw"
           loading="lazy"
         />
       </div>
-      <p class="home-intro__p2 mt-5 max-w-2xl font-body text-base leading-relaxed text-charcoal/85">
-        Rooiberg Wander is your guide to it. Walk out at dawn or dusk with two qualified trail
-        guides, or take a guided game drive, as a private departure for your own group. Stay at one
-        of the reserve's lodges and add your experiences to the days you are here.
-      </p>
-      <p class="home-intro__cta mt-10">
-        <a href={withBase('/discover-roisan')} class="btn btn-secondary">Discover RoiSan</a>
-      </p>
+      <div class="why__copy">
+        <p class="font-body text-2xs font-semibold uppercase tracking-[0.14em] text-green">Why walk</p>
+        <h2 id="why-heading" class="mt-4 font-display text-3xl text-earth sm:text-4xl md:text-5xl">
+          A safari at walking pace
+        </h2>
+        <p class="mt-6 font-body text-lg leading-relaxed text-charcoal">
+          RoiSan Reserve is {site.terrainHa.toLocaleString('en-US')} hectares of private Big Five
+          wilderness near Rooiberg, home to {wildlifeCounts.mammals} mammal and {wildlifeCounts.birds} bird species.
+        </p>
+        <ol class="why__list">
+          {
+            reasons.map((r, i) => (
+              <li class="why__item">
+                <span class="why__num" aria-hidden="true">{i + 1}</span>
+                <div>
+                  <h3 class="why__title">{r.title}</h3>
+                  <p class="why__text">{r.text}</p>
+                </div>
+              </li>
+            ))
+          }
+        </ol>
+      </div>
     </div>
   </Section>
 
+  {/* Experiences: the walks lead, the drive sits below as a smaller, horizontal card. */}
   <Section bg="cream" space="md" labelledby="xp-heading" class="border-t border-hairline">
     <div class="max-w-3xl">
       <p class="font-body text-2xs font-semibold uppercase tracking-[0.14em] text-green">Experiences</p>
-      <h2 id="xp-heading" class="mt-4 font-display text-2xl text-earth sm:text-3xl md:text-4xl">
-        Walk the reserve, or drive it
+      <h2 id="xp-heading" class="mt-4 font-display text-3xl text-earth sm:text-4xl">
+        Walk at dawn or dusk
       </h2>
     </div>
-    <ul class="xp-cards">
-      {ordered.map((e) => <li><ExperienceCard experience={e} /></li>)}
+    <ul class="xp-cards xp-cards--walks">
+      {walks.map((e) => <li><ExperienceCard experience={e} /></li>)}
     </ul>
-    <p class="mt-10">
-      <a href={withBase('/experiences')} class="btn btn-secondary">See all experiences and prices</a>
+    <ul class="xp-cards xp-cards--single">
+      {drives.map((e) => <li><ExperienceCard experience={e} wide /></li>)}
+    </ul>
+    <p class="mt-8 font-body text-base text-charcoal/85">
+      <a href={withBase('/experiences')} class="info-link">How pricing works, and the bush breakfast, sundowners and Bush Braai <span aria-hidden="true">&rarr;</span></a>
     </p>
+  </Section>
+
+  {/* How it works: the stay is booked with a lodge, the experiences here. */}
+  <Section bg="cream" space="md" labelledby="how-heading" class="border-t border-hairline">
+    <div class="max-w-3xl">
+      <p class="font-body text-2xs font-semibold uppercase tracking-[0.14em] text-green">How it works</p>
+      <h2 id="how-heading" class="mt-4 font-display text-3xl text-earth sm:text-4xl">
+        Three steps to the trail
+      </h2>
+    </div>
+    <ol class="howit howit--three">
+      <li class="howit__step">
+        <span class="howit__num" aria-hidden="true">1</span>
+        <h3 class="howit__title">Book a lodge on the reserve</h3>
+        <p class="howit__text">
+          Choose one of the reserve's self-catering lodges and book it directly with the lodge.
+        </p>
+        <ul class="howit__lodges" aria-label="Lodges on the reserve">
+          {
+            lodges.map((p) => (
+              <li>
+                <a href={withBase(`/accommodation#${p.slug}`)} class="howit__lodge">
+                  {p.image && (
+                    <Image src={p.image} alt="" class="howit__lodge-img" widths={[160, 320]} sizes="80px" loading="lazy" />
+                  )}
+                  <span>{p.name}</span>
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </li>
+      <li class="howit__step">
+        <span class="howit__num" aria-hidden="true">2</span>
+        <h3 class="howit__title">Add your walks and drives</h3>
+        <p class="howit__text">
+          Pick your experiences for the days you are here, and any bush breakfast or sundowners.
+        </p>
+      </li>
+      <li class="howit__step">
+        <span class="howit__num" aria-hidden="true">3</span>
+        <h3 class="howit__title">Meet your guides</h3>
+        <p class="howit__text">
+          Your two trail guides meet you at first light or in the late afternoon, and you head out on foot.
+        </p>
+      </li>
+    </ol>
   </Section>
 
   <section class="statement-band" aria-label="The reserve">
     <Image
       class="statement-band__img"
       src={bandPhoto}
-      alt="The view across the Waterberg hills at sunset."
-      widths={[768, 1280, 1920, 2560, 3024]}
+      alt="The view from a hide over a wetland in the bushveld of RoiSan Reserve."
+      widths={[768, 1280, 1920]}
       sizes="100vw"
       loading="lazy"
     />
     <div class="statement-band__scrim"></div>
     <div class="statement-band__inner">
-      <p class="statement-band__text">Wander deeper.</p>
+      <p class="statement-band__text">Tracks first. Then the animal.</p>
     </div>
   </section>
-
-  <Section bg="cream" space="md" labelledby="hosp-heading">
-    <div class="max-w-3xl">
-      <p class="font-body text-2xs font-semibold uppercase tracking-[0.14em] text-green">Bush hospitality</p>
-      <h2 id="hosp-heading" class="mt-4 font-display text-2xl text-earth sm:text-3xl md:text-4xl">
-        Breakfast, sundowners or a fire
-      </h2>
-      <p class="mt-5 font-body text-base leading-relaxed text-charcoal/85">
-        Optional extras to round off your outing in the bush.
-      </p>
-    </div>
-    <ul class="hosp-cards">
-      {hospitality.map((h) => <li><HospitalityCard item={h} /></li>)}
-    </ul>
-  </Section>
-
-  <Section bg="cream" space="md" labelledby="lodges-heading" class="border-t border-hairline">
-    <div class="max-w-3xl">
-      <p class="font-body text-2xs font-semibold uppercase tracking-[0.14em] text-green">Where to stay</p>
-      <h2 id="lodges-heading" class="mt-4 font-display text-2xl text-earth sm:text-3xl md:text-4xl">
-        Stay at a lodge on the reserve
-      </h2>
-      <p class="mt-5 font-body text-base leading-relaxed text-charcoal/85">
-        Private, self-catering lodges, each booked directly with the lodge.
-      </p>
-    </div>
-    <ul class="home-lodges home-lodges--four">
-      {
-        lodges.map((p) => (
-          <li>
-            <a href={withBase(`/accommodation#${p.slug}`)} class="home-lodge" data-accent="ochre">
-              <div class="home-lodge__media">
-                {p.image && (
-                  <Image
-                    src={p.image}
-                    alt=""
-                    class="home-lodge__img"
-                    widths={[400, 600, 800]}
-                    sizes="(min-width: 640px) 25vw, 78vw"
-                    loading="lazy"
-                  />
-                )}
-                {p.placeholder && <p class="home-lodge__context">Photo to follow</p>}
-              </div>
-              <div class="home-lodge__body">
-                <h3 class="home-lodge__name">{p.name}</h3>
-              </div>
-            </a>
-          </li>
-        ))
-      }
-    </ul>
-    <p class="mt-10">
-      <a href={withBase('/accommodation')} class="btn btn-secondary">See where to stay</a>
-    </p>
-  </Section>
-
-  <Section bg="cream" space="md" labelledby="itin-heading" class="border-t border-hairline">
-    <div class="max-w-3xl">
-      <p class="font-body text-2xs font-semibold uppercase tracking-[0.14em] text-green">Plan your days</p>
-      <h2 id="itin-heading" class="mt-4 font-display text-2xl text-earth sm:text-3xl md:text-4xl">
-        Suggested itineraries
-      </h2>
-      <ul class="mt-6 grid gap-4">
-        {
-          itineraries.map((it) => (
-            <li class="border-l-2 border-ochre pl-4">
-              <a href={withBase(`/itineraries#${it.slug}`)} class="font-display text-xl text-earth underline decoration-ochre/60 underline-offset-4 hover:decoration-ochre">
-                {it.name}
-              </a>
-              <p class="mt-1 font-body text-base text-charcoal/85">{it.summary}</p>
-            </li>
-          ))
-        }
-      </ul>
-    </div>
-  </Section>
 
   <Testimonials />
   <GoogleReview />
 
   <Section bg="earth" space="md" labelledby="cta-heading">
     <div class="max-w-3xl">
-      <h2 id="cta-heading" class="font-display text-3xl text-cream sm:text-4xl">Ready to wander?</h2>
+      <h2 id="cta-heading" class="font-display text-3xl text-cream sm:text-4xl">Ready to walk?</h2>
       <p class="mt-5 max-w-2xl font-body leading-relaxed text-cream/85">
-        Choose your experience and date, or message us and we will help you plan.
+        Choose your experience and date. Questions first? Message us and we will help you plan.
       </p>
-      <div class="mt-8 flex flex-wrap gap-4">
-        <a href={withBase(bookHref)} class="btn btn-primary">Book Now</a>
-        <a href={site.contact.whatsappUrl} target="_blank" rel="noopener" class="btn btn-ghost">
+      <div class="mt-8 flex flex-wrap items-center gap-6">
+        <a href={withBase(bookHref)} class="btn btn-primary">Book a walk</a>
+        <a href={site.contact.whatsappUrl} target="_blank" rel="noopener" class="font-body text-cream underline decoration-ochre underline-offset-4">
           WhatsApp us<span class="sr-only"> (opens in a new tab)</span>
         </a>
       </div>

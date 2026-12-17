@@ -128,3 +128,9 @@ export function modeLabel(e: Experience): string {
   const when = e.periods.length > 1 ? 'Morning or afternoon' : e.periods[0] === 'morning' ? 'Morning' : 'Afternoon';
   return `${e.kind === 'walk' ? 'On foot' : 'Open vehicle'} · ${when}`;
 }
+
+// The honest price line for cards and the booking card: a departure is private, so a couple does
+// not pay R795 each. "R795 per person · your group only, minimum R3,180".
+export function priceLine(): string {
+  return `${formatRand(EXPERIENCE_PRICE_PP)} per person · your group only, minimum ${formatRand(MIN_CHARGE)}`;
+}

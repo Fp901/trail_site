@@ -5025,11 +5025,230 @@
   }
   .xp-card__price {
     margin-top: auto;
-    padding-top: 0.75rem;
+    padding-top: 0.9rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.1rem;
     font-family: var(--font-body);
     font-size: var(--text-sm);
+    color: color-mix(in srgb, var(--color-charcoal) 75%, transparent);
+  }
+  .xp-card__price strong {
+    font-size: var(--text-base);
     font-weight: 600;
     color: var(--accent-ink, var(--color-earth));
+  }
+  .xp-card__extras {
+    padding-top: 0.6rem;
+    font-family: var(--font-body);
+    font-size: var(--text-sm);
+    color: color-mix(in srgb, var(--color-charcoal) 75%, transparent);
+  }
+
+  /* Home: the two walks side by side and large; the drive below as one wide card. */
+  @media (min-width: 640px) {
+    .xp-cards--walks {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  .xp-cards--single {
+    grid-template-columns: 1fr;
+    margin-top: 1.5rem;
+  }
+  @media (min-width: 768px) {
+    .xp-card--wide {
+      flex-direction: row;
+    }
+    /* The photo fills its half and never sets the card's height (the drive photo is portrait). */
+    .xp-card--wide .home-lodge__media {
+      flex: 0 0 42%;
+      min-height: 16rem;
+    }
+    .xp-card--wide .home-lodge__img {
+      position: absolute;
+      inset: 0;
+      height: 100%;
+      aspect-ratio: auto;
+    }
+    .xp-card--wide .home-lodge__body {
+      justify-content: center;
+      padding: 1.5rem 1.75rem;
+    }
+  }
+
+  /* Home: why walk. Photo beside the promise and three numbered reasons. */
+  .why {
+    display: grid;
+    gap: 2.5rem;
+  }
+  @media (min-width: 1024px) {
+    .why {
+      grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+      gap: 4rem;
+      align-items: center;
+    }
+  }
+  .why__img {
+    display: block;
+    width: 100%;
+    aspect-ratio: 4 / 5;
+    object-fit: cover;
+    border-radius: var(--radius-lg);
+  }
+  @media (max-width: 1023px) {
+    .why__img {
+      aspect-ratio: 3 / 2;
+    }
+  }
+  .why__list {
+    list-style: none;
+    margin: 2rem 0 0;
+    padding: 0;
+    display: grid;
+    gap: 1.5rem;
+  }
+  .why__item {
+    display: grid;
+    grid-template-columns: 2.5rem 1fr;
+    gap: 1rem;
+    align-items: start;
+  }
+  .why__num {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    border-radius: 50%;
+    border: 1px solid color-mix(in srgb, var(--color-ochre) 55%, transparent);
+    background: color-mix(in srgb, var(--color-ochre) 12%, transparent);
+    font-family: var(--font-display);
+    font-size: var(--text-lg);
+    font-weight: 600;
+    color: var(--color-earth);
+  }
+  .why__title {
+    font-family: var(--font-display);
+    font-size: var(--text-xl);
+    color: var(--color-earth);
+  }
+  .why__text {
+    margin-top: 0.3rem;
+    font-family: var(--font-body);
+    font-size: var(--text-base);
+    line-height: 1.6;
+    color: color-mix(in srgb, var(--color-charcoal) 85%, transparent);
+  }
+
+  /* Home: how it works, three steps; step 1 carries the lodge thumbnails. */
+  @media (min-width: 1024px) {
+    .howit--three {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+  .howit__lodges {
+    list-style: none;
+    margin: 1rem 0 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.6rem;
+  }
+  .howit__lodge {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    min-height: 44px;
+    font-family: var(--font-body);
+    font-size: var(--text-sm);
+    color: var(--color-earth);
+    text-decoration: underline;
+    text-decoration-color: color-mix(in srgb, var(--color-ochre) 60%, transparent);
+    text-underline-offset: 0.25em;
+  }
+  .howit__lodge:hover {
+    text-decoration-color: var(--color-ochre);
+  }
+  .howit__lodge-img {
+    flex: none;
+    width: 2.75rem;
+    height: 2.75rem;
+    object-fit: cover;
+    border-radius: 0.5rem;
+  }
+
+  /* Experience page: content beside a sticky booking card from 1024px. */
+  .xp-layout {
+    display: grid;
+    gap: 2.5rem;
+  }
+  @media (min-width: 1024px) {
+    .xp-layout {
+      grid-template-columns: minmax(0, 1fr) 22rem;
+      gap: 4rem;
+      align-items: start;
+    }
+    .xp-layout__intro,
+    .xp-layout__main {
+      grid-column: 1;
+    }
+    .xp-book {
+      grid-column: 2;
+      grid-row: 1 / span 2;
+      position: sticky;
+      top: calc(var(--nav-h, 4.5rem) + 1.5rem);
+    }
+  }
+  @media (min-width: 768px) {
+    .hosp-cards.hosp-cards--inline {
+      grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr));
+    }
+  }
+  .xp-book {
+    padding: 1.5rem;
+    border: 1px solid var(--color-hairline);
+    border-top: 3px solid var(--accent, var(--color-ochre));
+    border-radius: var(--radius-lg);
+    background-color: color-mix(in srgb, var(--color-cream) 45%, #fff);
+  }
+  .xp-book__price {
+    font-family: var(--font-display);
+    font-size: var(--text-2xl);
+    color: var(--color-earth);
+  }
+  .xp-book__price span {
+    font-family: var(--font-body);
+    font-size: var(--text-sm);
+    color: color-mix(in srgb, var(--color-charcoal) 75%, transparent);
+  }
+  .xp-book__facts {
+    margin: 1rem 0 0;
+    display: grid;
+    gap: 0.75rem;
+    font-family: var(--font-body);
+    font-size: var(--text-sm);
+  }
+  .xp-book__facts dt {
+    font-size: var(--text-2xs);
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--color-green);
+  }
+  .xp-book__facts dd {
+    margin: 0.15rem 0 0;
+    color: var(--color-charcoal);
+  }
+  .xp-book .btn {
+    width: 100%;
+    margin-top: 1.25rem;
+    justify-content: center;
+  }
+  .xp-book__alt {
+    margin-top: 0.9rem;
+    text-align: center;
+    font-family: var(--font-body);
+    font-size: var(--text-sm);
   }
 
   .hosp-cards {
@@ -5080,10 +5299,8 @@
   .hosp-card__fits {
     margin-top: 0.9rem;
     font-family: var(--font-body);
-    font-size: var(--text-2xs);
+    font-size: var(--text-sm);
     font-weight: 600;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
     color: var(--color-green);
   }
 

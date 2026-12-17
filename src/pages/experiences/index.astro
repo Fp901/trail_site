@@ -33,8 +33,9 @@ const jsonLd = [
   ]),
 ];
 
-// Walks first: walking is the differentiator (plan §6.1).
-const ordered = [...experiences].sort((a, b) => (a.kind === b.kind ? 0 : a.kind === 'walk' ? -1 : 1));
+// Walks first and larger: walking is the differentiator (plan §6.1); the drive sits below.
+const walks = experiences.filter((e) => e.kind === 'walk');
+const drives = experiences.filter((e) => e.kind === 'drive');
 const examples = [2, 3, MIN_CHARGED_PARTICIPANTS, 6, MAX_PARTICIPANTS];
 ---
 
@@ -63,8 +64,11 @@ const examples = [2, 3, MIN_CHARGED_PARTICIPANTS, 6, MAX_PARTICIPANTS];
     <h2 id="choose-heading" class="font-display text-2xl text-earth sm:text-3xl">
       Choose your experience
     </h2>
-    <ul class="xp-cards">
-      {ordered.map((e) => <li><ExperienceCard experience={e} /></li>)}
+    <ul class="xp-cards xp-cards--walks">
+      {walks.map((e) => <li><ExperienceCard experience={e} /></li>)}
+    </ul>
+    <ul class="xp-cards xp-cards--single">
+      {drives.map((e) => <li><ExperienceCard experience={e} wide /></li>)}
     </ul>
   </Section>
 
@@ -76,9 +80,8 @@ const examples = [2, 3, MIN_CHARGED_PARTICIPANTS, 6, MAX_PARTICIPANTS];
       </h2>
       <p class="mt-5 font-body text-base leading-relaxed text-charcoal">
         Each experience costs {formatRand(EXPERIENCE_PRICE_PP)} per person, VAT included. It is a
-        private departure for your group only, so the smallest charge is the price of
-        {MIN_CHARGED_PARTICIPANTS} people, {formatRand(MIN_CHARGE)}. Up to {MAX_PARTICIPANTS} people
-        can join one departure. You pay in full when you book.
+        private departure for your group only, so the smallest charge is the price of {MIN_CHARGED_PARTICIPANTS} people, {formatRand(MIN_CHARGE)}.
+        Up to {MAX_PARTICIPANTS} people can join one departure. You pay in full when you book.
       </p>
       <table class="xp-table">
         <caption>What a departure costs, by group size</caption>
@@ -99,7 +102,7 @@ const examples = [2, 3, MIN_CHARGED_PARTICIPANTS, 6, MAX_PARTICIPANTS];
       </table>
       <p class="mt-5 font-body text-sm leading-relaxed text-charcoal/80">
         A larger group books two departures. Accommodation is not included: you stay at one of the
-        reserve's lodges and book it with the lodge.
+        reserve's lodges and book it with the lodge.{' '}
         <a href={withBase('/accommodation')} class="underline decoration-ochre underline-offset-4">See where to stay</a>.
       </p>
     </div>

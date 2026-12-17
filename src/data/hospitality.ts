@@ -59,3 +59,22 @@ export function eligibleExperiences(slug: HospitalitySlug): ExperienceSlug[] {
 export function fits(addOn: HospitalitySlug, experience: ExperienceSlug): boolean {
   return eligibleExperiences(addOn).includes(experience);
 }
+
+// When an add-on is served, inferred from the single-period experiences it fits (the Dawn Wander
+// is morning only, the Dusk Wander afternoon only), so a drive that runs both is named by period.
+export function hospitalityPeriod(slug: HospitalitySlug): 'morning' | 'afternoon' | null {
+  const single = experiences.filter((e) => e.hospitality.includes(slug) && e.periods.length === 1);
+  return single[0]?.periods[0] ?? null;
+}
+
+// "Goes with the Dusk Wander or an afternoon game drive", in sentence case, from the data.
+export function goesWith(slug: HospitalitySlug): string {
+  const period = hospitalityPeriod(slug);
+  const names = experiences
+    .filter((e) => e.hospitality.includes(slug))
+    .map((e) =>
+      e.periods.length > 1 && period ? `${period === 'afternoon' ? 'an' : 'a'} ${period} ${e.kind === 'drive' ? 'game drive' : 'walk'}` : `the ${e.name.replace(/^The /, '')}`,
+    );
+  const list = names.length > 1 ? `${names.slice(0, -1).join(', ')} or ${names.at(-1)}` : names[0];
+  return `Goes with ${list}`;
+}

@@ -1,8 +1,8 @@
 ---
 // HospitalityCard: one optional bush-hospitality add-on (Part 19; plan §7.2). Text only until
 // hospitality photography exists. Price and the experiences it fits both come from data.
-import { experienceBySlug, formatRand } from '../data/experiences';
-import { eligibleExperiences, type HospitalityItem } from '../data/hospitality';
+import { formatRand } from '../data/experiences';
+import { goesWith, type HospitalityItem } from '../data/hospitality';
 
 interface Props {
   item: HospitalityItem;
@@ -10,15 +10,11 @@ interface Props {
 }
 const { item, headingLevel = 'h3' } = Astro.props;
 const Heading = headingLevel;
-const fitsWith = eligibleExperiences(item.slug)
-  .map((slug) => experienceBySlug(slug)?.name)
-  .filter(Boolean)
-  .join(' or ');
 ---
 
 <article class="hosp-card" id={item.slug}>
   <Heading class="hosp-card__name">{item.name}</Heading>
   <p class="hosp-card__price">{formatRand(item.pricePp)} <span>per person</span></p>
   <p class="hosp-card__summary">{item.summary}</p>
-  <p class="hosp-card__fits">Added to {fitsWith}</p>
+  <p class="hosp-card__fits">{goesWith(item.slug)}</p>
 </article>

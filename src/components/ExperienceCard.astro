@@ -1,31 +1,44 @@
 ---
 // ExperienceCard: one guided experience, image-led, linking to its page (Part 19; plan §6.3).
 // Reuses the home-lodge card language and the per-experience [data-accent]. The price renders
-// from data only (verify-surfaces).
+// from data only (verify-surfaces) and states the private-departure minimum, so a couple never
+// reads "R795" as their per-person price. `wide` lays the card out horizontally (the drive, shown
+// smaller than the walks on Home and Experiences).
 import { Image } from 'astro:assets';
 import { withBase } from '../data/site';
-import { EXPERIENCE_PRICE_PP, formatRand, modeLabel, type Experience } from '../data/experiences';
+import { EXPERIENCE_PRICE_PP, MIN_CHARGE, formatRand, modeLabel, type Experience } from '../data/experiences';
+import { hospitalityBySlug } from '../data/hospitality';
 import { experienceMedia } from '../data/experience-media';
 
 interface Props {
   experience: Experience;
   headingLevel?: 'h2' | 'h3';
   eager?: boolean;
+  wide?: boolean;
 }
-const { experience: e, headingLevel = 'h3', eager = false } = Astro.props;
+const { experience: e, headingLevel = 'h3', eager = false, wide = false } = Astro.props;
 const media = experienceMedia[e.slug];
 const Heading = headingLevel;
+const extras = e.hospitality
+  .map(hospitalityBySlug)
+  .filter((h) => h !== undefined)
+  .map((h) => `${h.name} ${formatRand(h.pricePp)}`)
+  .join(' · ');
 ---
 
-<a href={withBase(`/experiences/${e.slug}`)} class="home-lodge xp-card" data-accent={e.accent}>
+<a
+  href={withBase(`/experiences/${e.slug}`)}
+  class:list={['home-lodge xp-card', wide && 'xp-card--wide']}
+  data-accent={e.accent}
+>
   <div class="home-lodge__media">
     {/* alt="" here: the link text below names the experience; the full alt is on its page. */}
     <Image
       src={media.image}
       alt=""
       class="home-lodge__img"
-      widths={[400, 600, 800]}
-      sizes="(min-width: 640px) 33vw, 78vw"
+      widths={[400, 600, 800, 1200]}
+      sizes={wide ? '(min-width: 768px) 40vw, 100vw' : '(min-width: 640px) 50vw, 100vw'}
       loading={eager ? 'eager' : 'lazy'}
     />
     <p class="home-lodge__context">{modeLabel(e)}</p>
@@ -33,6 +46,10 @@ const Heading = headingLevel;
   <div class="home-lodge__body">
     <Heading class="home-lodge__name">{e.name}</Heading>
     <p class="home-lodge__role">{e.summary}</p>
-    <p class="xp-card__price">From {formatRand(EXPERIENCE_PRICE_PP)} per person</p>
+    <p class="xp-card__price">
+      <strong>{formatRand(EXPERIENCE_PRICE_PP)} per person</strong>
+      <span>Your group only, minimum {formatRand(MIN_CHARGE)}</span>
+    </p>
+    {extras && <p class="xp-card__extras">Add: {extras}</p>}
   </div>
 </a>

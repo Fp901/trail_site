@@ -21,6 +21,11 @@ export const site = {
   // Non-breaking space in "Big\u00A0Five": the hero caps this line at 40ch.
   hook: 'Guided bush walks and game drives in RoiSan, a private Big\u00A0Five reserve in the Waterberg.',
 
+  // The home hero's promise (owner-approved audit, 17 December 2026): what you do, where, the
+  // safety and privacy that set it apart, and how far it is. Malaria-free lives in the stats band.
+  heroPromise:
+    'Private guided bush walks at dawn and dusk in a malaria-free Waterberg reserve, led by two armed trail guides. 2.5 hours from Johannesburg.',
+
   // Enquiries / bookings email.
   notifyEmail: 'hanlie@rooibergwander.co.za',
 
@@ -69,10 +74,11 @@ export const site = {
 } as const;
 
 // Stats bar: four items (Part 19).
+// One band of four facts under the hero (the separate trust strip was merged in, 17 Dec 2026).
 export const stats = [
-  { value: '15,000', label: 'Hectares of private reserve' },
   { value: '2', label: 'Armed guides on every walk' },
   { value: '8', label: 'Guests at most, your group only' },
+  { value: '100%', label: 'Malaria-free' },
   { value: '2.5 h', label: 'From OR Tambo' },
 ] as const;
 

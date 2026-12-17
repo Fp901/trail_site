@@ -10,6 +10,17 @@ marked done. Dates are the working dates.
 
 ---
 
+## 2026-12-17: Design pass on the experience site (clarity and clutter)
+
+- Home cut from seven sections to five: hero, why walk, experiences, how it works, the call to book. The trust strip is merged into the stats bar.
+- Hero rewritten around one promise: "Walk with the Big Five." with a plain subline (private walks at dawn and dusk, two armed guides, malaria-free, 2.5 hours from Johannesburg).
+- An honest price line everywhere, built from data (`priceLine()`): price per person, your group only, and the minimum charge, instead of "From R795".
+- Experience pages: landscape header photos; two columns from 1024px with a sticky booking card (price, group rule, this season's time, book button); "Who can take part" hidden until the owner supplies it.
+- /book: the form is the main path; WhatsApp is a secondary link.
+- Hospitality cards say "Goes with the Dawn Wander" in sentence case.
+- Fixed words running together where a line ended before a link or an expression (`{' '}`), on discover, privacy, the enquiry form and the experiences pages.
+
+
 ## Experience model, Phase 1a: content and structure — 2026-12-17
 
 The site's pages now describe the experience model (CLAUDE.md Part 19). Production still serves
