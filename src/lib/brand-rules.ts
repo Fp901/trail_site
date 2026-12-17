@@ -109,8 +109,10 @@ export function checkDraft(text: string, kind: MarketingDraftKind, format?: Mark
     add('old_lodge_name', "Uses a retired lodge name. The lodges are Temminck's Lodge, Oukraal and Rustwood.");
   }
 
-  if (/\bbraai/i.test(text)) {
-    add('braai', 'Write "barbeque", not "braai".');
+  // "Bush Braai" is a product name (owner decision, 17 December 2026) and may be used as such;
+  // anywhere else the house style is still "barbeque".
+  if (/\bbraai/i.test(text.replace(/\bBush Braai\b/g, ''))) {
+    add('braai', 'Write "barbeque", not "braai" (the product name "Bush Braai" is fine).');
   }
 
   // Joined departures: only the exact memo line, with counts that add up. Strip every valid line,

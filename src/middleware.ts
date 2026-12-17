@@ -132,7 +132,11 @@ const HOME_200 = page({
 export const onRequest = defineMiddleware((context, next) => {
   // Local development keeps working normally, so the rebuild can be built and reviewed.
   // Build-time prerendering (only the static GitHub Pages demo build has any) is left alone.
-  if (import.meta.env.DEV || context.isPrerendered) return next();
+  // Vercel PREVIEW deployments show the site being built, so the rebuild can be reviewed on a
+  // preview link; only production serves the holding pages.
+  if (import.meta.env.DEV || context.isPrerendered || process.env.VERCEL_ENV === 'preview') {
+    return next();
+  }
 
   const path = context.url.pathname;
   if (PASS_THROUGH.some((prefix) => path.startsWith(prefix))) return next();

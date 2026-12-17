@@ -138,6 +138,7 @@ const clean =
   "Temminck's Lodge, Oukraal and Rustwood, with a barbeque around the boma fire. " +
   'Guaranteed Departure: 2 of 8 spots booked. 6 spots available.';
 assert('a clean caption passes every rule', rulesOf(clean).length === 0);
+assert('the product name "Bush Braai" is allowed', !rulesOf('Add a Bush Braai after your Dusk Wander.').includes('braai'));
 assert('the 2027 high season rate (R15,900) is quotable', rulesOf('Book from R15,900 per person sharing.').length === 0);
 assert('the 2028 low season rate (R13,737) is quotable', rulesOf('In 2028, low season is R13,737 per person sharing.').length === 0);
 assert('published rates are derived (R12,720 and R17,172 present)', publishedRates().has(12720) && publishedRates().has(17172));

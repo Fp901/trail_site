@@ -6,7 +6,7 @@
 // single source of which fits where; `eligible` below is derived from it, never retyped).
 //
 // Prices are proposed and VAT-inclusive. OPEN 10: menus, inclusions and dietary policy.
-// OPEN 3: whether the name "Bush Braai" stays (the copy rules elsewhere prefer "barbeque").
+// "Bush Braai" is kept as the product name (owner, 17 December 2026).
 import { experiences, type ExperienceSlug } from './experiences';
 
 export type HospitalitySlug = 'bush-breakfast' | 'sundowners' | 'bush-braai';
@@ -39,9 +39,9 @@ export const hospitality: HospitalityItem[] = [
   },
   {
     slug: 'bush-braai',
-    name: 'Bush Braai', // OPEN 3
+    name: 'Bush Braai',
     pricePp: 395,
-    summary: 'A barbeque dinner around the fire under the bush sky.',
+    summary: 'Dinner cooked over the coals around the fire, under the bush sky.',
     inclusions: null,
     dietaryNote: null,
   },

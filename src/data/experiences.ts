@@ -70,7 +70,7 @@ export const experiences: Experience[] = [
     summary: 'A guided afternoon walk that ends as the sun goes down over the reserve.',
     description: [
       'Walk out in the late afternoon with two qualified trail guides, as the heat eases and the animals begin to move.',
-      'The walk finishes before sunset, ready for sundowners or a bush barbeque if you add one.',
+      'The walk finishes before sunset, ready for sundowners or a Bush Braai if you add one.',
     ],
     hospitality: ['sundowners', 'bush-braai'],
     accent: 'day4', // terracotta
@@ -86,7 +86,7 @@ export const experiences: Experience[] = [
     summary: 'A guided drive across RoiSan in an open vehicle, morning or afternoon.',
     description: [
       'Cover more ground across the reserve in an open safari vehicle with a qualified guide.',
-      'Afternoon drives end in time for sundowners or a bush barbeque if you add one.',
+      'Afternoon drives end in time for sundowners or a Bush Braai if you add one.',
     ],
     // Breakfast after a MORNING drive is OPEN 15; the spec lists the Dawn Wander only.
     hospitality: ['sundowners', 'bush-braai'],

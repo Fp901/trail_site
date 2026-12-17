@@ -32,7 +32,7 @@ Never type a fact from memory. Rates, the itinerary, the lodges, the safety copy
 6. **Safety:** whenever you talk about safety, say that two FGASA qualified trail guides are with the group at all times under the **Two-Man Rule** (spelled exactly that way).
 7. **Joined departures:** describe a departure that already has a booking only with the exact line `get_open_departures` returns, in this form: "Guaranteed Departure: 2 of 8 spots booked. 6 spots available." Never paraphrase it or invent the numbers.
 8. **Lodge names** are Temminck's Lodge, Oukraal and Rustwood. Never Rotavi, VierVanAcht or Blackwood.
-9. Write **"barbeque"**, never "braai".
+9. Write **"barbeque"**, never "braai", except in the product name **"Bush Braai"**.
 10. X posts are at most 280 characters.
 11. **Never describe the photo in a caption.** (Checked by the Editor, not by code.)
 12. **No prices in posts or blogs** (the owner's rule): no rand amounts, taxes, VAT, conservation levies or rate mechanics. The booking line is the only pointer to booking. (Checked by the Editor, not by code.)
