@@ -10,6 +10,23 @@ marked done. Dates are the working dates.
 
 ---
 
+## Temporary coming-soon page during the overhaul — 2026-12-17
+
+While the site is rebuilt, every public page answers **503 Service Unavailable** with
+`Retry-After: 86400` and a self-contained holding page (brand colours, contact by WhatsApp, email,
+phone, Instagram, Facebook). A 503 is Google's documented signal for a short outage: indexed pages
+and rankings are kept and recrawled later. Meant for under two weeks.
+
+- `src/middleware.ts` (new): serves the holding page; passes through admin, `/api/` (webhook,
+  crons, marketing tool server), `/_actions`, `/booking/`, `/pretrip/`, `/trip-info/`, assets,
+  `robots.txt`, sitemaps and `llms.txt`. Fixed string, no user input; its own strict CSP header;
+  `Cache-Control: no-store` so relaunch takes effect at once. Skipped in `astro dev`.
+- `astro.config.mjs`: `output: 'server'` on the Vercel build, so the middleware runs in front of
+  every page (the adapter's edge middleware does not cover prerendered pages). Sitemap unchanged.
+- **Relaunch:** delete `src/middleware.ts` and remove `output: 'server'`.
+
+---
+
 ## Commercial model v4: all-inclusive flagship, SADC rates, tapered start (memo 15 Sep 2026) — 2026-09-16
 
 Implements the operator's 15 September 2026 memo to Francois and the 5 September 2026 business
