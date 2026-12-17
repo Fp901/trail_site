@@ -131,6 +131,10 @@ const jsonLd = [
             <dt>Best for</dt>
             <dd>{e.bestFor}</dd>
           </div>
+          <div>
+            <dt>Ages</dt>
+            <dd>{e.minAge} and over</dd>
+          </div>
           {
             e.periods.map((p) => {
               const slot = slotFor(current, p);
@@ -187,15 +191,8 @@ const jsonLd = [
           </tbody>
         </table>
 
-        {/* "Who can take part" stays hidden until the owner sets ages and fitness (plan §13, OPEN 7). */}
-        {
-          e.fitness && (
-            <>
-              <h2 class="mt-12 font-display text-2xl text-earth sm:text-3xl">Who can take part?</h2>
-              <p class="mt-3 font-body text-base leading-relaxed text-charcoal">{e.fitness}</p>
-            </>
-          )
-        }
+        <h2 class="mt-12 font-display text-2xl text-earth sm:text-3xl">Who can take part?</h2>
+        <p class="mt-3 font-body text-base leading-relaxed text-charcoal">Ages {e.minAge} and over. {e.fitness}</p>
 
         <h2 class="mt-12 font-display text-2xl text-earth sm:text-3xl">What to bring</h2>
         <ul class="mt-5 grid gap-x-8 gap-y-3 sm:grid-cols-2">

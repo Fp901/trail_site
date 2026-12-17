@@ -10,6 +10,15 @@ marked done. Dates are the working dates.
 
 ---
 
+## 2026-12-17: Ages, fitness, cancellations, reply time (owner answers to the audit)
+
+- Minimum age 16 and walk fitness "moderate to challenging", as on the previous site (`EXPERIENCE_MIN_AGE`, `fitness` per experience); drives are easy and seated. Shown under "Who can take part?" and in the booking card.
+- Cancellations and refunds, same as the previous site, adapted to single experiences (`src/data/experience-policy.ts`), shown on /book: 45+ days a full refund less 5%; after that or a no-show, none; a free move or full refund if we cancel for weather or safety.
+- The booking form now requires an "everyone is 16 or older" tick, checked again on the server; we reply within 1 working day (form, /book, FAQ).
+- Day visitors: yes, by enquiry. New FAQs on age, fitness and cancellations.
+- llms.txt: last-updated date, the group price rule, durations, age, fitness, cancellations, booking URL and reply time.
+
+
 ## 2026-12-17: Audit fixes, week 1 (funnel, pricing clarity, technical)
 
 From the 17 December market research and site audit.

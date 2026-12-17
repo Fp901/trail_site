@@ -25,6 +25,12 @@ export const MIN_CHARGE = EXPERIENCE_PRICE_PP * MIN_CHARGED_PARTICIPANTS; // R3,
 export const MAX_PARTICIPANTS = 8; // per departure: 2 guides : 8 walkers; 8 seats on a drive
 export const MIN_PARTICIPANTS = 1; // a single guest may book, paying the minimum charge
 
+// Who can take part (owner, 17 December 2026: as on the previous site). Every guest must be at
+// least this old on the day; the booking form asks the guest to confirm it, and the server refuses
+// a request without that confirmation.
+export const EXPERIENCE_MIN_AGE = 16;
+const WALK_FITNESS = 'Moderate to challenging, over rocky kloofs and uneven bushveld. A good level of fitness is needed.';
+
 // --- Resources each departure uses (capacity pool per date and period, see timetable.ts) --------
 // A walk is always led by two guides: the legal requirement behind the Two-Man Rule.
 export const RESOURCES: Record<ExperienceKind, { guides: number; vehicles: number }> = {
@@ -42,8 +48,8 @@ export interface Experience {
   description: string[]; // product page paragraphs
   hospitality: HospitalitySlug[]; // add-ons that fit after it (server-checked)
   accent: 'day2' | 'day3' | 'day4'; // reuses the original per-day accent tokens
-  minAge: number | null; // OPEN 7
-  fitness: string | null; // OPEN 7
+  minAge: number;
+  fitness: string;
   childPricing: string | null; // OPEN 7
 }
 
@@ -58,8 +64,8 @@ export const experiences: Experience[] = [
     bestFor: 'The most animal activity, cool air and fresh tracks.',
     hospitality: ['bush-breakfast'],
     accent: 'day2', // ochre
-    minAge: null,
-    fitness: null,
+    minAge: EXPERIENCE_MIN_AGE,
+    fitness: WALK_FITNESS,
     childPricing: null,
   },
   {
@@ -72,8 +78,8 @@ export const experiences: Experience[] = [
     bestFor: 'Golden-hour light, ending with sundowners or a Bush Braai.',
     hospitality: ['sundowners', 'bush-braai'],
     accent: 'day4', // terracotta
-    minAge: null,
-    fitness: null,
+    minAge: EXPERIENCE_MIN_AGE,
+    fitness: WALK_FITNESS,
     childPricing: null,
   },
   {
@@ -87,8 +93,8 @@ export const experiences: Experience[] = [
     bestFor: 'Covering more ground, and guests who prefer not to walk.',
     hospitality: ['sundowners', 'bush-braai'],
     accent: 'day3', // green
-    minAge: null,
-    fitness: null,
+    minAge: EXPERIENCE_MIN_AGE,
+    fitness: 'Easy: you stay seated in the vehicle.',
     childPricing: null,
   },
 ];

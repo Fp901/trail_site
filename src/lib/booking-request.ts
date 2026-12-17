@@ -5,6 +5,7 @@
 //
 // Pure (no I/O), so scripts/verify-experience-pricing.mjs can test it.
 import {
+  EXPERIENCE_MIN_AGE,
   experienceBySlug,
   activityCharge,
   formatRand,
@@ -19,6 +20,7 @@ export interface BookingRequestInput {
   date: string; // YYYY-MM-DD
   participants: number;
   extras?: string[];
+  ageConfirmed?: boolean; // every guest is at least EXPERIENCE_MIN_AGE on the day
 }
 
 export type BookingRequestResult =
@@ -44,6 +46,9 @@ export function buildBookingRequest(input: BookingRequestInput, todayIso: string
     return { ok: false, message: 'Please choose how many people are coming.' };
   }
   const n = input.participants;
+  if (input.ageConfirmed !== true) {
+    return { ok: false, message: `Please confirm everyone will be ${EXPERIENCE_MIN_AGE} or older on the day.` };
+  }
 
   const extras = [...new Set(input.extras ?? [])];
   const items = [];
@@ -60,7 +65,7 @@ export function buildBookingRequest(input: BookingRequestInput, todayIso: string
   const extrasText = items.length ? items.map((h) => h.name).join(', ') : 'none';
   const summary =
     `Booking request: ${e.name}, ${period}, ${input.date}, ${n} ${n === 1 ? 'person' : 'people'}. ` +
-    `Extras: ${extrasText}. Estimate: ${formatRand(totalRand)}, VAT included.`;
+    `Extras: ${extrasText}. Estimate: ${formatRand(totalRand)}, VAT included. All guests ${EXPERIENCE_MIN_AGE} or older: confirmed.`;
 
   return { ok: true, summary, date: input.date, groupSize: String(n), totalRand };
 }

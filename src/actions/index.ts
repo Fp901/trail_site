@@ -637,6 +637,7 @@ export const server = {
       date: z.string().trim().max(10).optional(),
       participants: z.number().int().optional(),
       extras: z.array(z.string().trim().max(40)).max(5).optional(),
+      ageConfirmed: z.boolean().optional(),
       message: z.string().trim().max(2000).optional().default(''),
       // POPIA: marketing consent is opt-in only. Absent (the solo panel, older clients) means no.
       marketingOptIn: z.boolean().optional().default(false),
@@ -674,6 +675,7 @@ export const server = {
             date: input.date ?? '',
             participants: input.participants ?? 0,
             extras: input.extras,
+            ageConfirmed: input.ageConfirmed,
           },
           today,
         );

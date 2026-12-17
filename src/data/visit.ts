@@ -12,6 +12,8 @@ import {
   formatRand,
 } from './experiences';
 import { hospitality } from './hospitality';
+import { EXPERIENCE_MIN_AGE } from './experiences';
+import { ADMIN_FEE_PCT, REFUND_NOTICE_DAYS, REPLY_TIME } from './experience-policy';
 import { transfers as trailTransfers, seasons as trailSeasons, type Faq } from './logistics';
 
 export type { Faq } from './logistics';
@@ -58,7 +60,7 @@ export const visitFaqs: Faq[] = [
   {
     id: 'how-booking-works',
     q: 'How does booking work?',
-    a: 'Choose an experience, a date and your group size on the Book Now page, plus any extras. Or WhatsApp us.',
+    a: `Choose an experience, a date and your group size on the Book Now page, plus any extras. We reply ${REPLY_TIME}. Or WhatsApp us.`,
   },
   {
     id: 'accommodation',
@@ -79,6 +81,21 @@ export const visitFaqs: Faq[] = [
     id: 'hospitality',
     q: 'Is the bush hospitality optional?',
     a: `Yes. Add ${hospitalityList}, or book the experience on its own. Extras are charged per guest.`,
+  },
+  {
+    id: 'minimum-age',
+    q: 'Is there a minimum age?',
+    a: `Yes. Every guest must be ${EXPERIENCE_MIN_AGE} or older on the day, on walks and drives.`,
+  },
+  {
+    id: 'fitness',
+    q: 'How fit do I need to be?',
+    a: 'Walks are moderate to challenging, over rocky kloofs and uneven bushveld: a good level of fitness is needed. Game drives are easy and seated.',
+  },
+  {
+    id: 'cancellation',
+    q: 'What if I cancel, or the weather turns?',
+    a: `Cancel ${REFUND_NOTICE_DAYS} or more days ahead for a full refund, less a ${ADMIN_FEE_PCT}% administration fee. After that, or for a no-show, there is no refund. If we cancel for weather or safety, you choose a free move to another date or a full refund.`,
   },
   {
     id: 'routes',
@@ -103,6 +120,6 @@ export const visitFaqs: Faq[] = [
   {
     id: 'day-visitors',
     q: 'Can I visit for the day without staying on the reserve?',
-    a: 'Possibly, depending on the reserve’s access rules. Send an enquiry with your date and group size.',
+    a: 'Yes, by enquiry. Send us your date and group size before you book.',
   },
 ];

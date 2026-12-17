@@ -15,7 +15,9 @@ import {
   MIN_CHARGED_PARTICIPANTS,
   MAX_PARTICIPANTS,
   MIN_PARTICIPANTS,
+  EXPERIENCE_MIN_AGE,
 } from '../data/experiences';
+import { REPLY_TIME } from '../data/experience-policy';
 import { hospitality, hospitalityPeriod } from '../data/hospitality';
 import { withBase } from '../data/site';
 
@@ -28,7 +30,7 @@ const config = {
 const sizes = Array.from({ length: MAX_PARTICIPANTS - MIN_PARTICIPANTS + 1 }, (_, i) => i + MIN_PARTICIPANTS);
 ---
 
-<form id="inquiry-form" class="bform" novalidate data-config={JSON.stringify(config)}>
+<form id="inquiry-form" class="bform" novalidate data-config={JSON.stringify(config)} data-reply={REPLY_TIME}>
   <div class="bform__grid">
     <div class="form-field">
       <label for="iq-experience">Experience</label>
@@ -78,7 +80,7 @@ const sizes = Array.from({ length: MAX_PARTICIPANTS - MIN_PARTICIPANTS + 1 }, (_
 
   <p class="bform__estimate" data-estimate aria-live="polite" hidden></p>
   <p class="bform__estimate-note">
-    Private to your group: the price of {MIN_CHARGED_PARTICIPANTS} covers up to {MIN_CHARGED_PARTICIPANTS} guests. We confirm before you pay.
+    Private to your group: the price of {MIN_CHARGED_PARTICIPANTS} covers up to {MIN_CHARGED_PARTICIPANTS} guests. We confirm {REPLY_TIME}, before you pay.
   </p>
 
   <div class="bform__grid">
@@ -113,6 +115,14 @@ const sizes = Array.from({ length: MAX_PARTICIPANTS - MIN_PARTICIPANTS + 1 }, (_
   <div class="form-field">
     <label for="iq-message">Message (optional)</label>
     <textarea id="iq-message" name="message" rows="3" maxlength="2000"></textarea>
+  </div>
+
+  <div class="form-field bform__declaration">
+    <label class="bform__check">
+      <input type="checkbox" name="ageConfirmed" id="iq-age" required aria-describedby="iq-age-err" />
+      <span>Everyone in my group will be {EXPERIENCE_MIN_AGE} or older on the day.</span>
+    </label>
+    <span class="form-error" id="iq-age-err" aria-live="polite"></span>
   </div>
 
   {/* Marketing consent (POPIA): optional, unticked by default, stored server-side. */}
@@ -177,6 +187,7 @@ const sizes = Array.from({ length: MAX_PARTICIPANTS - MIN_PARTICIPANTS + 1 }, (_
     const estimate = $<HTMLElement>('[data-estimate]');
     const nameEl = $<HTMLInputElement>('#iq-name');
     const emailEl = $<HTMLInputElement>('#iq-email');
+    const ageEl = $<HTMLInputElement>('#iq-age');
 
     // Earliest date: tomorrow in South Africa (the server checks the same rule).
     const today = new Date().toLocaleDateString('en-CA', { timeZone: 'Africa/Johannesburg' });
@@ -237,6 +248,7 @@ const sizes = Array.from({ length: MAX_PARTICIPANTS - MIN_PARTICIPANTS + 1 }, (_
     if (wanted && config.experiences.some((e) => e.slug === wanted)) expEl.value = wanted;
 
     form.addEventListener('change', sync);
+    ageEl.addEventListener('change', () => { if (ageEl.checked) markField(ageEl, null); });
     sync();
 
     const checks: Array<[HTMLInputElement | HTMLSelectElement, (v: string) => string | null]> = [
@@ -262,6 +274,9 @@ const sizes = Array.from({ length: MAX_PARTICIPANTS - MIN_PARTICIPANTS + 1 }, (_
         markField(el, err);
         if (err && !firstBad) firstBad = el;
       }
+      const ageErr = ageEl.checked ? null : 'Please confirm the minimum age.';
+      markField(ageEl, ageErr);
+      if (ageErr && !firstBad) firstBad = ageEl;
       if (firstBad) {
         firstBad.focus();
         return;
@@ -274,6 +289,7 @@ const sizes = Array.from({ length: MAX_PARTICIPANTS - MIN_PARTICIPANTS + 1 }, (_
         date: dateEl.value,
         participants: Number(peopleEl.value),
         extras: fd.getAll('extras').map(String),
+        ageConfirmed: ageEl.checked,
         name: String(fd.get('name') ?? ''),
         email: String(fd.get('email') ?? ''),
         message: String(fd.get('message') ?? ''),
@@ -289,7 +305,7 @@ const sizes = Array.from({ length: MAX_PARTICIPANTS - MIN_PARTICIPANTS + 1 }, (_
         } else if (data?.ok) {
           form.reset();
           sync();
-          setStatus("Thank you. Your request is on its way, and we'll confirm your date soon.", 'success');
+          setStatus(`Thank you. Your request is on its way, and we will reply ${form.dataset.reply}.`, 'success');
         }
       } catch {
         setStatus('We could not send that just now. Please WhatsApp or email us.');

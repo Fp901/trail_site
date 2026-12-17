@@ -11,6 +11,7 @@ import Section from '../components/Section.astro';
 import InquiryForm from '../components/InquiryForm.astro';
 import { site, withBase } from '../data/site';
 import { priceLine } from '../data/experiences';
+import { refundTiers, policyClauses, REPLY_TIME } from '../data/experience-policy';
 import { itineraries } from '../data/itineraries';
 import { webPageSchema, breadcrumbSchema } from '../data/schema';
 
@@ -39,8 +40,8 @@ const prefill = {
         Book an experience
       </h1>
       <p class="mt-6 font-body text-lg leading-relaxed text-charcoal sm:text-xl">
-        Choose your experience, date and group, and we will confirm your private departure. Instant
-        online booking is coming soon.
+        Choose your experience, date and group. We confirm your private departure {REPLY_TIME}.
+        Instant online booking is coming soon.
       </p>
       <p class="mt-4 font-body text-base leading-relaxed text-charcoal/85">
         {priceLine()} VAT included.{' '}
@@ -53,10 +54,35 @@ const prefill = {
         <InquiryForm />
       </div>
       <p class="mt-8 font-body text-base text-charcoal/85">
-        Not staying on the reserve? Say so: day visits depend on the reserve's access rules. Prefer
-        to chat?{' '}
+        Not staying on the reserve? Day visits are possible by enquiry: say so in your message.
+        Prefer to chat?{' '}
         <a href={site.contact.whatsappUrl} target="_blank" rel="noopener" class="underline decoration-ochre underline-offset-4">Message us on WhatsApp<span class="sr-only"> (opens in a new tab)</span></a>.
       </p>
+    </div>
+  </Section>
+
+  <Section bg="cream" space="md" labelledby="policy-heading" class="border-t border-hairline">
+    <div class="max-w-3xl">
+      <h2 id="policy-heading" class="font-display text-2xl text-earth sm:text-3xl">Cancellations and refunds</h2>
+      <table class="xp-table">
+        <caption class="sr-only">Refund by notice given before your experience</caption>
+        <thead>
+          <tr><th scope="col">If you cancel</th><th scope="col">Refund</th></tr>
+        </thead>
+        <tbody>
+          {refundTiers.map((t) => <tr><td>{t.window}</td><td>{t.refund}</td></tr>)}
+        </tbody>
+      </table>
+      <dl class="mt-8 grid gap-5">
+        {
+          policyClauses.map((c) => (
+            <div>
+              <dt class="font-body font-semibold text-earth">{c.heading}</dt>
+              <dd class="mt-1 font-body text-charcoal/90">{c.body}</dd>
+            </div>
+          ))
+        }
+      </dl>
     </div>
   </Section>
 </Layout>

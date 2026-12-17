@@ -104,7 +104,7 @@ for (const it of itineraries) {
 // --- The /book request (src/lib/booking-request.ts): server checks and the estimate ----------
 {
   const today = '2027-03-01';
-  const ok = (x) => buildBookingRequest(x, today);
+  const ok = (x) => buildBookingRequest({ ageConfirmed: true, ...x }, today);
   const a = ok({ experience: 'dawn-wander', date: '2027-03-02', participants: 2, extras: ['bush-breakfast'] });
   eq('request: 2 on the Dawn Wander with breakfast = minimum + 2 breakfasts', a.ok && a.totalRand, MIN_CHARGE + 2 * hospitalityBySlug('bush-breakfast').pricePp);
   const b = ok({ experience: 'game-drive', period: 'afternoon', date: '2027-03-02', participants: 6, extras: ['sundowners'] });
@@ -115,6 +115,7 @@ for (const it of itineraries) {
   eq('request: today is refused', ok({ experience: 'dawn-wander', date: today, participants: 2 }).ok, false);
   eq('request: 9 people refused', ok({ experience: 'dawn-wander', date: '2027-03-02', participants: 9 }).ok, false);
   eq('request: unknown experience refused', ok({ experience: 'night-drive', date: '2027-03-02', participants: 2 }).ok, false);
+  eq('request: refused without the age confirmation', buildBookingRequest({ experience: 'dawn-wander', date: '2027-03-02', participants: 2 }, today).ok, false);
   eq('request: a malformed date refused', ok({ experience: 'dawn-wander', date: '2027-13-45', participants: 2 }).ok, false);
 }
 

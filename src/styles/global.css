@@ -5237,6 +5237,9 @@
     color: var(--color-earth);
   }
   .xp-book__price span {
+    display: block;
+    margin-top: 0.25rem;
+    line-height: 1.4;
     font-family: var(--font-body);
     font-size: var(--text-sm);
     color: color-mix(in srgb, var(--color-charcoal) 75%, transparent);
