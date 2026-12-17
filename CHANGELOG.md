@@ -10,6 +10,13 @@ marked done. Dates are the working dates.
 
 ---
 
+## 2026-12-17: Dependency security update
+
+- `npm audit fix` (no breaking changes): Astro 7.4.1 to 7.5.2, Vite 8.3.4 to 8.4.4, cross-spawn 7.1.2, `@vercel/functions` 3.13.0 (and with it a patched zod for the Vercel CLI config). Clears both critical advisories (Vite dev server, cross-spawn).
+- `tar` overridden to ^8.0.2 in `package.json`: the only patched line for the node-tar symlink advisories. It is used only at build time, by the Vercel adapter's file tracer; the Vercel build output is unchanged.
+- `npm audit --audit-level=high` is clean again, so `npm run verify` passes. 9 moderate advisories remain; the only fix offered for them is a breaking downgrade of `@tailwindcss/typography`, so they are left for now.
+
+
 ## 2026-12-17: Game drives for all ages; FAQs on each experience
 
 - **Ages (owner decision):** walks stay 16 and over; game drives take all ages, with under-16s accompanied by a parent or guardian. `Experience.minAge` is `null` for the drive. The booking form hides the age tick for a drive, and `buildBookingRequest` only requires it for a walk. The policy clause, the Plan Your Visit FAQ and `llms.txt` say the same. The refund window stays at 45 days.
