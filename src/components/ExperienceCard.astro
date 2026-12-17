@@ -1,12 +1,12 @@
 ---
-// ExperienceCard: one guided experience, image-led, linking to its page (Part 19; plan §6.3).
-// Reuses the home-lodge card language and the per-experience [data-accent]. The price renders
-// from data only (verify-surfaces) and states the private-departure minimum, so a couple never
-// reads "R795" as their per-person price. `wide` lays the card out horizontally (the drive, shown
-// smaller than the walks on Home and Experiences).
+// ExperienceCard: one guided experience as a compact, comparable product card (Part 19;
+// redesigned 17 December 2026 at the owner's request: "not large images, easier to understand").
+// A short photo strip (a small thumbnail on phones), what it is, the name, one line, then the same
+// four facts on every card so they compare at a glance, the group price and a details cue. The
+// price renders from data only (verify-surfaces) and always names the group it covers.
 import { Image } from 'astro:assets';
 import { withBase } from '../data/site';
-import { EXPERIENCE_PRICE_PP, MIN_CHARGE, MIN_CHARGED_PARTICIPANTS, MAX_PARTICIPANTS, formatRand, modeLabel, type Experience } from '../data/experiences';
+import { MIN_CHARGE, MIN_CHARGED_PARTICIPANTS, formatRand, type Experience } from '../data/experiences';
 import { durationLabel } from '../data/timetable';
 import { hospitalityBySlug } from '../data/hospitality';
 import { experienceMedia } from '../data/experience-media';
@@ -15,46 +15,46 @@ interface Props {
   experience: Experience;
   headingLevel?: 'h2' | 'h3';
   eager?: boolean;
-  wide?: boolean;
 }
-const { experience: e, headingLevel = 'h3', eager = false, wide = false } = Astro.props;
+const { experience: e, headingLevel = 'h3', eager = false } = Astro.props;
 const media = experienceMedia[e.slug];
 const Heading = headingLevel;
+
+const kind = e.kind === 'walk' ? 'Guided bush walk' : 'Guided game drive';
+const when = e.periods.length > 1 ? 'Morning or afternoon' : e.periods[0] === 'morning' ? 'Morning' : 'Afternoon';
+const level = e.kind === 'walk' ? 'Moderate to challenging' : 'Easy, seated';
 const extras = e.hospitality
   .map(hospitalityBySlug)
   .filter((h) => h !== undefined)
-  .map((h) => `${h.name} ${formatRand(h.pricePp)}`)
-  .join(' · ');
+  .map((h) => h.name)
+  .join(', ');
 ---
 
-<a
-  href={withBase(`/experiences/${e.slug}`)}
-  class:list={['home-lodge xp-card', wide && 'xp-card--wide']}
-  data-accent={e.accent}
->
-  <div class="home-lodge__media">
+<a href={withBase(`/experiences/${e.slug}`)} class="xcard" data-accent={e.accent}>
+  <div class="xcard__media">
     {/* alt="" here: the link text below names the experience; the full alt is on its page. */}
     <Image
       src={media.image}
       alt=""
-      class="home-lodge__img"
-      widths={[400, 600, 800, 1200]}
-      sizes={wide ? '(min-width: 768px) 40vw, 100vw' : '(min-width: 640px) 50vw, 100vw'}
+      class="xcard__img"
+      widths={[240, 480, 720]}
+      sizes="(min-width: 1180px) 30vw, (min-width: 640px) 11rem, 6rem"
       loading={eager ? 'eager' : 'lazy'}
     />
-    <p class="home-lodge__context">{modeLabel(e)}</p>
   </div>
-  <div class="home-lodge__body">
-    <Heading class="home-lodge__name">{e.name}</Heading>
-    <p class="home-lodge__role">{e.summary}</p>
-    <dl class="xp-card__facts">
-      <div><dt>Duration</dt><dd>{durationLabel(e.kind, e.periods)}</dd></div>
-      <div><dt>Best for</dt><dd>{e.bestFor}</dd></div>
-    </dl>
-    <p class="xp-card__price">
-      <strong>{formatRand(MIN_CHARGE)} for your group of up to {MIN_CHARGED_PARTICIPANTS}</strong>
-      <span>Each extra guest {formatRand(EXPERIENCE_PRICE_PP)}, up to {MAX_PARTICIPANTS}</span>
-    </p>
-    {extras && <p class="xp-card__extras">Add: {extras}</p>}
+  <div class="xcard__head">
+    <p class="xcard__kind">{kind}</p>
+    <Heading class="xcard__name">{e.name}</Heading>
+    <p class="xcard__summary">{e.summary}</p>
   </div>
+  <dl class="xcard__facts">
+      <div><dt>When</dt><dd>{when}</dd></div>
+    <div><dt>How long</dt><dd>{durationLabel(e.kind, e.periods)}</dd></div>
+    <div><dt>Fitness</dt><dd>{level}</dd></div>
+    {extras && <div><dt>Extras</dt><dd>{extras}</dd></div>}
+  </dl>
+  <p class="xcard__price">
+    <strong>{formatRand(MIN_CHARGE)}</strong> for up to {MIN_CHARGED_PARTICIPANTS} guests
+  </p>
+  <span class="xcard__more">See details <span aria-hidden="true">&rarr;</span></span>
 </a>

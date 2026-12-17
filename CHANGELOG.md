@@ -10,6 +10,12 @@ marked done. Dates are the working dates.
 
 ---
 
+## 2026-12-17: Compact experience cards; every viewport checked
+
+- **Experience cards** (`ExperienceCard.astro`, Home and Experiences): compact product cards in place of the large photo cards. Each shows what it is, the name, one line, the same four facts (when, how long, fitness, extras), the group price and "See details". Phone: a row with a small thumbnail, the facts full width below. 640 to 1179px: a wider row, the photo down the left. From 1180px: three columns with a short photo strip. All three are in one list (no more separate wide drive card).
+- **Viewport pass:** every public page measured for sideways overflow at 320, 360, 390, 430, 600, 768, 900, 1024, 1180, 1280, 1440 and 1920px, and reviewed visually at 360, 768, 1024 and 1920. Fixes: long email links and URLs now wrap (the privacy page overflowed at 320px); double spacing between stacked fields on the /book form on phones; the experience time tables keep "05:30 to 08:30" on one line from 480px; the home statement band uses the frame-free wetland crop (the hide's dark window frame showed down both sides on wide screens) and lines its text up with the page edge.
+
+
 ## 2026-12-17: Experiences price card
 
 - The pricing block on `/experiences` replaces the People / You pay / Each person table, which made small groups look penalised and skipped sizes, with one price card: "1 to 4 guests" as a single row, then every size from 5 to 8, and a Check dates button. The headline price now sits above its label. Every figure still comes from `activityCharge()`; `verify-surfaces` checks it.

@@ -96,7 +96,7 @@ assert('Experiences renders the price card from activityCharge()',
   /activityCharge\(n\)/.test(xp) && /activityCharge\(MIN_CHARGED_PARTICIPANTS\)/.test(xp));
 assert('Experiences reads EXPERIENCE_PRICE_PP and MIN_CHARGE', /EXPERIENCE_PRICE_PP/.test(xp) && /MIN_CHARGE/.test(xp));
 assert('the hospitality card reads pricePp', /item\.pricePp/.test(read('src/components/HospitalityCard.astro')));
-assert('the experience card reads EXPERIENCE_PRICE_PP', /EXPERIENCE_PRICE_PP/.test(read('src/components/ExperienceCard.astro')));
+assert('the experience card reads MIN_CHARGE', /MIN_CHARGE/.test(read('src/components/ExperienceCard.astro')));
 assert('the FAQ reads the constants', /EXPERIENCE_PRICE_PP/.test(read('src/data/visit.ts')) && /MIN_CHARGE/.test(read('src/data/visit.ts')));
 assert('MIN_CHARGE is derived from the per-person price', MIN_CHARGE === EXPERIENCE_PRICE_PP * 4);
 

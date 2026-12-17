@@ -63,11 +63,8 @@ const extraSizes = Array.from({ length: MAX_PARTICIPANTS - MIN_CHARGED_PARTICIPA
 
   <Section bg="cream" space="md" labelledby="choose-heading" containerClass="!pt-4">
     <h2 id="choose-heading" class="sr-only">The experiences</h2>
-    <ul class="xp-cards xp-cards--walks !mt-0">
-      {walks.map((e) => <li><ExperienceCard experience={e} /></li>)}
-    </ul>
-    <ul class="xp-cards xp-cards--single">
-      {drives.map((e) => <li><ExperienceCard experience={e} wide /></li>)}
+    <ul class="xp-cards !mt-0">
+      {[...walks, ...drives].map((e) => <li><ExperienceCard experience={e} /></li>)}
     </ul>
   </Section>
 

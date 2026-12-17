@@ -18,7 +18,8 @@ import { publishedPartners } from '../data/partners';
 import { wildlifeCounts } from '../data/wildlife';
 import heroImage from '../assets/images/hero-rooiberg-mountains-sunset.jpg';
 import whyPhoto from '../assets/images/walking-route-2.jpg';
-import bandPhoto from '../assets/images/lodges/oukraal-hide-view.jpg';
+// The hide view without its dark window frame (which showed down both sides on wide screens).
+import bandPhoto from '../assets/images/roisan-wetland.jpg';
 import { organizationSchema, webPageSchema, breadcrumbSchema, touristDestinationSchema } from '../data/schema';
 
 const title = 'Rooiberg Wander | Guided Big Five Walks in the Waterberg';
@@ -94,7 +95,7 @@ const reasons = [
     </div>
   </Section>
 
-  {/* Experiences: the walks lead, the drive sits below as a smaller, horizontal card. */}
+  {/* Experiences: three compact cards, walks first. */}
   <Section bg="cream" space="md" labelledby="xp-heading" class="border-t border-hairline">
     <div class="max-w-3xl">
       <p class="font-body text-2xs font-semibold uppercase tracking-[0.14em] text-green">Experiences</p>
@@ -102,11 +103,8 @@ const reasons = [
         Guided walks and game drives
       </h2>
     </div>
-    <ul class="xp-cards xp-cards--walks">
-      {walks.map((e) => <li><ExperienceCard experience={e} /></li>)}
-    </ul>
-    <ul class="xp-cards xp-cards--single">
-      {drives.map((e) => <li><ExperienceCard experience={e} wide /></li>)}
+    <ul class="xp-cards">
+      {[...walks, ...drives].map((e) => <li><ExperienceCard experience={e} /></li>)}
     </ul>
     <p class="mt-8 font-body text-base text-charcoal/85">
       <a href={withBase('/experiences')} class="info-link">Prices, bush breakfast and sundowners <span aria-hidden="true">&rarr;</span></a>
@@ -159,8 +157,8 @@ const reasons = [
     <Image
       class="statement-band__img"
       src={bandPhoto}
-      alt="The view from a hide over a wetland in the bushveld of RoiSan Reserve."
-      widths={[768, 1280, 1920]}
+      alt="A wetland in the bushveld of RoiSan Reserve, seen from a hide."
+      widths={[768, 1280, 1380]}
       sizes="100vw"
       loading="lazy"
     />

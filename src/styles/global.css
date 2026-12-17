@@ -84,6 +84,11 @@
    Base layer — grounded defaults, base type rhythm, elegant ochre focus.
    -------------------------------------------------------------------------- */
 @layer base {
+  /* Long email addresses and URLs wrap instead of pushing the page sideways on a 320px phone. */
+  a[href^='mailto:'],
+  a[href^='http'] {
+    overflow-wrap: anywhere;
+  }
   :root {
     /* Sticky-nav height — reserve this space on interior pages so the fixed header
        never overlaps content (tunable; exact pixels are a polish detail). */
@@ -859,6 +864,17 @@
     padding: 3rem 1.5rem;
     width: 100%;
   }
+  /* Same side padding as Section (px-6 md:px-8 lg:px-10), so the line sits on the page's left edge. */
+  @media (min-width: 768px) {
+    .statement-band__inner {
+      padding-inline: 2rem;
+    }
+  }
+  @media (min-width: 1024px) {
+    .statement-band__inner {
+      padding-inline: 2.5rem;
+    }
+  }
   .statement-band__text {
     max-width: 32ch;
     font-family: var(--font-display);
@@ -1365,6 +1381,10 @@
   .bform__grid {
     display: grid;
     gap: 1.25rem;
+  }
+  /* The grid gap spaces stacked fields too; a sibling margin on top would double it on phones. */
+  .bform__grid > .form-field + .form-field {
+    margin-top: 0;
   }
   /* 560px, deliberately off Tailwind's 640px step. These booking/enquiry breakpoints are driven by
      the CONTENT's minimum comfortable width, not by device class: the form pairs two fields as soon
@@ -4997,103 +5017,202 @@
 /* --- Experience model (Part 19): experience, hospitality and partner cards -------------------
    Built on the home-lodge card language and the per-experience [data-accent]; tokens only. */
 @layer components {
+  /* Experience cards: three compact, comparable product cards (17 December 2026). On a phone each
+     is a row with a small thumbnail; from 900px, three columns with a short photo strip. */
   .xp-cards {
     list-style: none;
     margin: 2.5rem 0 0;
     padding: 0;
     display: grid;
-    gap: 1.5rem;
+    gap: 1rem;
     grid-template-columns: 1fr;
   }
-  @media (min-width: 640px) {
-    .xp-cards {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-  }
-  @media (min-width: 1024px) {
+  @media (min-width: 1180px) {
     .xp-cards {
       grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 1.75rem;
+      gap: 1.5rem;
     }
   }
-  .xp-card .home-lodge__context {
-    letter-spacing: 0.12em;
-  }
-  .xp-card__price {
-    margin-top: auto;
-    padding-top: 0.9rem;
+  .xp-cards > li {
     display: flex;
-    flex-direction: column;
-    gap: 0.1rem;
-    font-family: var(--font-body);
-    font-size: var(--text-sm);
-    color: color-mix(in srgb, var(--color-charcoal) 75%, transparent);
   }
-  .xp-card__price strong {
-    font-size: var(--text-base);
-    font-weight: 600;
-    color: var(--accent-ink, var(--color-earth));
-  }
-  .xp-card__facts {
-    margin-top: 0.9rem;
+  .xcard {
+    --accent: var(--color-ochre);
     display: grid;
-    gap: 0.35rem;
+    grid-template-columns: 5.5rem minmax(0, 1fr);
+    grid-template-rows: auto auto 1fr auto;
+    column-gap: 1rem;
+    width: 100%;
+    padding: 1rem 1.1rem 1.25rem;
+    border: 1px solid var(--color-hairline);
+    border-top: 3px solid var(--accent);
+    border-radius: var(--radius-lg);
+    background-color: color-mix(in srgb, white 45%, var(--color-cream));
+    color: inherit;
+    text-decoration: none;
+    transition: border-color 200ms ease, transform 200ms ease;
+  }
+  /* Phone: thumbnail beside the title; facts, price and the details cue run full width below. */
+  .xcard__facts,
+  .xcard__price,
+  .xcard__more {
+    grid-column: 1 / -1;
+  }
+  .xcard[data-accent='day3'] {
+    --accent: var(--color-green);
+  }
+  .xcard[data-accent='day4'] {
+    --accent: var(--color-day4);
+  }
+  .xcard:hover {
+    border-color: color-mix(in srgb, var(--color-earth) 25%, transparent);
+    border-top-color: var(--accent);
+  }
+  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    .xcard:hover {
+      transform: translateY(-2px);
+    }
+  }
+  .xcard:focus-visible {
+    outline: 2px solid var(--color-ochre);
+    outline-offset: 3px;
+  }
+  .xcard__media {
+    overflow: hidden;
+    border-radius: var(--radius-md);
+    align-self: start;
+  }
+  .xcard__img {
+    display: block;
+    width: 100%;
+    aspect-ratio: 1 / 1;
+    object-fit: cover;
+  }
+  .xcard__head {
+    min-width: 0;
+  }
+  /* Tablet and small laptop: a wider row, the photo down the left, everything else beside it. */
+  @media (min-width: 640px) and (max-width: 1179px) {
+    .xcard {
+      grid-template-columns: 11rem minmax(0, 1fr);
+      grid-template-rows: auto auto 1fr auto;
+      column-gap: 1.5rem;
+      padding: 1.25rem;
+    }
+    .xcard__media {
+      grid-row: 1 / -1;
+      align-self: stretch;
+    }
+    .xcard__img {
+      height: 100%;
+      aspect-ratio: auto;
+      min-height: 11rem;
+    }
+    .xcard__facts,
+    .xcard__price,
+    .xcard__more {
+      grid-column: 2;
+    }
+  }
+  @media (min-width: 900px) and (max-width: 1179px) {
+    .xcard__facts {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      column-gap: 1.5rem;
+    }
+  }
+  @media (min-width: 1180px) {
+    .xcard {
+      grid-template-columns: 1fr;
+      grid-template-rows: auto auto auto 1fr auto;
+      padding: 0 0 1.5rem;
+      overflow: hidden;
+    }
+    .xcard__media {
+      border-radius: 0;
+      margin-bottom: 1.25rem;
+    }
+    .xcard__img {
+      aspect-ratio: 16 / 7;
+    }
+    .xcard__head,
+    .xcard__facts,
+    .xcard__price,
+    .xcard__more {
+      margin-left: 1.5rem;
+      margin-right: 1.5rem;
+    }
+  }
+  .xcard__kind {
     font-family: var(--font-body);
-    font-size: var(--text-sm);
-  }
-  .xp-card__facts div {
-    display: grid;
-    grid-template-columns: 5.5rem 1fr;
-    gap: 0.75rem;
-  }
-  .xp-card__facts dt {
     font-size: var(--text-2xs);
     font-weight: 600;
-    letter-spacing: 0.12em;
+    letter-spacing: 0.14em;
     text-transform: uppercase;
     color: var(--color-green);
-    padding-top: 0.15rem;
   }
-  .xp-card__facts dd {
+  .xcard__name {
+    margin-top: 0.35rem;
+    font-family: var(--font-display);
+    font-size: var(--text-xl);
+    line-height: 1.15;
+    color: var(--color-earth);
+  }
+  @media (min-width: 640px) {
+    .xcard__name {
+      font-size: var(--text-2xl);
+    }
+  }
+  .xcard__summary {
+    margin-top: 0.4rem;
+    font-family: var(--font-body);
+    font-size: var(--text-sm);
+    line-height: 1.5;
+    color: color-mix(in srgb, var(--color-charcoal) 85%, transparent);
+  }
+  .xcard__facts {
+    margin-top: 0.9rem;
+    margin-bottom: 0;
+    display: grid;
+    font-family: var(--font-body);
+    font-size: var(--text-sm);
+  }
+  .xcard__facts div {
+    display: grid;
+    grid-template-columns: 5rem 1fr;
+    gap: 0.75rem;
+    padding: 0.45rem 0;
+    border-top: 1px solid var(--color-hairline);
+  }
+  .xcard__facts dt {
+    color: color-mix(in srgb, var(--color-charcoal) 65%, transparent);
+  }
+  .xcard__facts dd {
     margin: 0;
     color: var(--color-charcoal);
   }
-  .xp-card__extras {
-    padding-top: 0.6rem;
+  .xcard__price {
+    align-self: end;
+    padding-top: 1rem;
     font-family: var(--font-body);
     font-size: var(--text-sm);
-    color: color-mix(in srgb, var(--color-charcoal) 75%, transparent);
+    color: color-mix(in srgb, var(--color-charcoal) 80%, transparent);
   }
-
-  /* Home: the two walks side by side and large; the drive below as one wide card. */
-  @media (min-width: 640px) {
-    .xp-cards--walks {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
+  .xcard__price strong {
+    font-family: var(--font-display);
+    font-size: var(--text-xl);
+    font-weight: 600;
+    color: var(--color-earth);
   }
-  .xp-cards--single {
-    grid-template-columns: 1fr;
-    margin-top: 1.5rem;
-  }
-  @media (min-width: 768px) {
-    .xp-card--wide {
-      flex-direction: row;
-    }
-    /* The photo fills its half and never sets the card's height (the drive photo is portrait). */
-    .xp-card--wide .home-lodge__media {
-      flex: 0 0 42%;
-      min-height: 16rem;
-    }
-    .xp-card--wide .home-lodge__img {
-      position: absolute;
-      inset: 0;
-      height: 100%;
-      aspect-ratio: auto;
-    }
-    .xp-card--wide .home-lodge__body {
-      justify-content: center;
-      padding: 1.5rem 1.75rem;
-    }
+  .xcard__more {
+    justify-self: start;
+    margin-top: 0.5rem;
+    font-family: var(--font-body);
+    font-size: var(--text-sm);
+    font-weight: 600;
+    color: var(--color-earth);
+    text-decoration: underline;
+    text-decoration-color: var(--color-ochre);
+    text-underline-offset: 4px;
   }
 
   /* Home: why walk. Photo beside the promise and three numbered reasons. */
@@ -5695,6 +5814,15 @@
     border-collapse: collapse;
     font-family: var(--font-body);
     font-size: var(--text-sm);
+  }
+  /* Keep "05:30 to 08:30" on one line wherever there is room (the drive table has two time columns). */
+  @media (min-width: 480px) {
+    .xp-table {
+      max-width: 40rem;
+    }
+    .xp-table td {
+      white-space: nowrap;
+    }
   }
   .xp-table caption {
     text-align: left;
