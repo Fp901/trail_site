@@ -33,8 +33,7 @@ const PASS_THROUGH = [
   '/llms.txt',
 ];
 
-const { contact, social } = site;
-const telHref = 'tel:' + contact.phone.replace(/\s+/g, '');
+const { social } = site;
 
 const PAGE = `<!doctype html>
 <html lang="en-ZA">
@@ -42,7 +41,7 @@ const PAGE = `<!doctype html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Rooiberg Wander | New website coming soon</title>
-<meta name="description" content="Rooiberg Wander: guided walking in a private Big Five reserve in the Waterberg, Limpopo. Our new website is on its way. Contact us by WhatsApp, email or phone.">
+<meta name="description" content="Rooiberg Wander: guided walking in a private Big Five reserve in the Waterberg, Limpopo. Our new website is on its way. Follow along on Instagram and Facebook.">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <style>
   :root { --earth:#3D2B1F; --ochre:#C19A6B; --cream:#F5F0E6; --charcoal:#2C2C2C; }
@@ -77,12 +76,9 @@ const PAGE = `<!doctype html>
   <p class="eyebrow">Rooiberg, Limpopo</p>
   <h1>Our new website is on its way</h1>
   <p>Rooiberg Wander offers guided walking through a private Big Five reserve in the Waterberg. We are rebuilding our website and will be back very soon.</p>
-  <p>In the meantime, we would love to hear from you.</p>
+  <p>In the meantime, follow along on Instagram and Facebook.</p>
   <hr>
   <ul>
-    <li><a href="${contact.whatsappUrl}">WhatsApp</a></li>
-    <li><a href="mailto:${contact.email}">${contact.email}</a></li>
-    <li><a href="${telHref}">${contact.phone}</a></li>
     ${social.instagram ? `<li><a href="${social.instagram}">Instagram</a></li>` : ''}
     ${social.facebook ? `<li><a href="${social.facebook}">Facebook</a></li>` : ''}
   </ul>
