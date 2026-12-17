@@ -13,8 +13,8 @@ marked done. Dates are the working dates.
 ## Temporary coming-soon page during the overhaul — 2026-12-17
 
 While the site is rebuilt, every public page answers **503 Service Unavailable** with
-`Retry-After: 86400` and a self-contained holding page (brand colours, contact by WhatsApp, email,
-phone, Instagram, Facebook). A 503 is Google's documented signal for a short outage: indexed pages
+`Retry-After: 86400` and a self-contained holding page (brand colours, Instagram and Facebook
+links only; no personal contact details). A 503 is Google's documented signal for a short outage: indexed pages
 and rankings are kept and recrawled later. Meant for under two weeks.
 
 - `src/middleware.ts` (new): serves the holding page; passes through admin, `/api/` (webhook,
