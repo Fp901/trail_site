@@ -10,6 +10,12 @@ marked done. Dates are the working dates.
 
 ---
 
+## 2026-12-17: Discover RoiSan and Experiences redesign
+
+- **Discover RoiSan:** "Where is RoiSan Reserve?" sits beside an earth panel of five facts (size, drive time, malaria-free, mammal and bird counts), with links to the gate on Google Maps and to Plan Your Visit. The land types become three photo cards (new `roisan-wetland.jpg`, the hide view without its black frame). The wildlife list is now a sticky giraffe photo beside plain grouped lists, with no more chip boxes. Conservation and safety sit side by side. The unfinished map placeholder is gone.
+- **Experiences:** the price is stated once, in a side-by-side block (the group price, the extra-guest line, a full-width table). Bush hospitality is a menu list beside a fire photo, and the "Choose your experience" heading that repeated the H1 is gone. Fixes the missing space in "guestR795". Every price still renders from `data/experiences.ts` and `data/hospitality.ts`.
+
+
 ## 2026-12-17: Ages, fitness, cancellations, reply time (owner answers to the audit)
 
 - Minimum age 16 and walk fitness "moderate to challenging", as on the previous site (`EXPERIENCE_MIN_AGE`, `fitness` per experience); drives are easy and seated. Shown under "Who can take part?" and in the booking card.

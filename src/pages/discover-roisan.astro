@@ -1,18 +1,22 @@
 ---
-// Discover RoiSan (/discover-roisan): CLAUDE.md Part 19; plan §6.2. The destination page: where
-// the reserve is, its landscapes, its wildlife (wildlife.ts, carried over from the retired trail
-// page, which keeps the most-cited facts), conservation and safety. TouristDestination JSON-LD.
-// No live maps (Part 1): the regional map is a labelled placeholder until an approved one exists.
+// Discover RoiSan (/discover-roisan): CLAUDE.md Part 19; plan §6.2. The destination page.
+// Redesigned 17 December 2026 (owner: "looks poor"): a facts panel beside the location answer
+// (no unfinished map box), photo-led landscapes, the wildlife as calm lists beside a tall photo
+// (no wall of chips), conservation and safety side by side. Question-shaped H2s kept for search
+// and AI answers. TouristDestination JSON-LD. No live maps (Part 1).
 import { Image } from 'astro:assets';
 import Layout from '../layouts/Layout.astro';
 import Section from '../components/Section.astro';
 import PageHero from '../components/PageHero.astro';
 import { bookHref, site, withBase } from '../data/site';
 import { wildlifeGroups, birdingHighlights, wildlifeCounts } from '../data/wildlife';
-import { safety } from '../data/visit';
+import { safety, transfers } from '../data/visit';
 import { webPageSchema, breadcrumbSchema, touristDestinationSchema } from '../data/schema';
 import headerImg from '../assets/images/hero-rooiberg-mountains-sunset.jpg';
-import hideView from '../assets/images/lodges/oukraal-hide-view.jpg';
+import mountainImg from '../assets/images/rooiberg-dusk-panorama.jpg';
+import kloofImg from '../assets/images/walking-route-1.jpg';
+import wetlandImg from '../assets/images/roisan-wetland.jpg';
+import giraffeImg from '../assets/images/lodges/temmincks-giraffe.jpg';
 
 const title = 'Discover RoiSan Reserve, Waterberg | Rooiberg Wander';
 const description = `RoiSan Reserve: ${site.terrainHa.toLocaleString('en-US')} ha of private, malaria-free Big Five wilderness near Rooiberg in the Waterberg, with ${wildlifeCounts.mammals} mammal and ${wildlifeCounts.birds} bird species, 2.5 hours from OR Tambo.`;
@@ -26,19 +30,38 @@ const jsonLd = [
   touristDestinationSchema,
 ];
 
+const facts = [
+  { value: `${site.terrainHa.toLocaleString('en-US')} ha`, label: 'Private Big Five reserve' },
+  { value: '2.5 h', label: 'By road from Johannesburg and OR Tambo' },
+  { value: '100%', label: 'Malaria-free, all year' },
+  { value: `${wildlifeCounts.mammals}`, label: 'Mammal species' },
+  { value: `${wildlifeCounts.birds}`, label: 'Bird species recorded' },
+];
+
 const landscapes = [
   {
     name: 'Mountain bushveld',
     text: 'The rocky slopes and ridges of Groenkop and Elandsberg, with views to Marakele.',
+    img: mountainImg,
+    alt: 'Dusk over the Waterberg ridges from the mountain bushveld of RoiSan Reserve.',
   },
   {
     name: 'Kloofs and ravines',
     text: 'Shaded kloofs, cool at midday and rich in birdlife.',
+    img: kloofImg,
+    alt: 'Walkers following a guide through a rocky, tree-lined kloof.',
   },
   {
     name: 'Plains and wetlands',
     text: 'Grass plains along the Sand River, and wetlands where game comes to drink.',
+    img: wetlandImg,
+    alt: 'A shallow wetland among acacia trees and golden grass on the reserve.',
   },
+];
+
+const groups = [
+  ...wildlifeGroups.map((g) => ({ title: g.title, names: g.species })),
+  { title: 'Birding highlights', names: birdingHighlights },
 ];
 ---
 
@@ -56,125 +79,116 @@ const landscapes = [
         RoiSan Reserve
       </h1>
       <p class="mt-6 font-body text-lg leading-relaxed text-charcoal sm:text-xl">
-        {site.terrainHa.toLocaleString('en-US')} hectares of private, malaria-free Big Five wilderness
-        in the Waterberg, Limpopo. Explore it on a guided bush walk or game drive.
+        Private, malaria-free Big Five wilderness in the Waterberg. Explore it on a guided bush walk
+        or game drive.
       </p>
     </div>
   </PageHero>
 
-  <Section bg="cream" space="md" labelledby="where-heading">
-    <div class="max-w-3xl">
-      <p class="font-body text-2xs font-semibold uppercase tracking-[0.14em] text-green">Location</p>
-      <h2 id="where-heading" class="mt-4 font-display text-2xl text-earth sm:text-3xl">
-        Where is RoiSan Reserve?
-      </h2>
-      <p class="mt-5 font-body text-base leading-relaxed text-charcoal">
-        Near Rooiberg in the Waterberg, Limpopo, 2.5 hours by road from Johannesburg and OR Tambo.
-        Malaria-free all year.
-      </p>
-      {/* PLACEHOLDER (plan §6.2, open): a static regional map (SVG or optimised image, no live map)
-          once its accuracy is approved. */}
-      <div class="mt-8 rounded-2xl border border-dashed border-ochre/60 bg-ochre/5 p-6">
-        <p class="font-body text-sm text-charcoal/80">
-          A map of the reserve and the drive from Johannesburg and Pretoria is on its way.{' '}
-          <a href={withBase('/logistics')} class="underline decoration-ochre underline-offset-4">See how to get here</a>.
+  {/* Where it is, answered in one line, beside the facts that matter. */}
+  <Section bg="cream" space="md" labelledby="where-heading" containerClass="!pt-4">
+    <div class="place">
+      <div class="place__copy">
+        <h2 id="where-heading" class="font-display text-3xl text-earth sm:text-4xl">
+          Where is RoiSan Reserve?
+        </h2>
+        <p class="mt-5 font-body text-lg leading-relaxed text-charcoal">
+          Near Rooiberg in the Waterberg, Limpopo: 2.5 hours by road from Johannesburg and OR Tambo.
         </p>
+        <ul class="place__links">
+          <li>
+            <a href={transfers.mapUrl} target="_blank" rel="noopener" class="info-link">
+              The reserve gate on Google Maps<span class="sr-only"> (opens in a new tab)</span> <span aria-hidden="true">&rarr;</span>
+            </a>
+          </li>
+          <li>
+            <a href={withBase('/logistics')} class="info-link">Getting here and transfers <span aria-hidden="true">&rarr;</span></a>
+          </li>
+        </ul>
+      </div>
+      <dl class="place__facts">
+        {
+          facts.map((f) => (
+            <div>
+              <dt>{f.label}</dt>
+              <dd>{f.value}</dd>
+            </div>
+          ))
+        }
+      </dl>
+    </div>
+  </Section>
+
+  <Section bg="cream" space="md" labelledby="land-heading" class="border-t border-hairline">
+    <h2 id="land-heading" class="font-display text-3xl text-earth sm:text-4xl">What is the land like?</h2>
+    <ul class="land-cards">
+      {
+        landscapes.map((l) => (
+          <li class="land-card">
+            <Image
+              src={l.img}
+              alt={l.alt}
+              class="land-card__img"
+              widths={[400, 640, 900]}
+              sizes="(min-width: 768px) 33vw, 100vw"
+              loading="lazy"
+            />
+            <h3 class="land-card__title">{l.name}</h3>
+            <p class="land-card__text">{l.text}</p>
+          </li>
+        ))
+      }
+    </ul>
+  </Section>
+
+  <Section bg="cream" space="md" labelledby="wildlife-heading" class="border-t border-hairline">
+    <div class="wild">
+      <div class="wild__media">
+        <Image
+          src={giraffeImg}
+          alt="A giraffe browsing beside a thatched cottage on the reserve."
+          class="wild__img"
+          widths={[480, 720, 960]}
+          sizes="(min-width: 1024px) 38vw, 100vw"
+          loading="lazy"
+        />
+      </div>
+      <div>
+        <h2 id="wildlife-heading" class="font-display text-3xl text-earth sm:text-4xl">
+          What animals live on the reserve?
+        </h2>
+        <p class="mt-5 font-body text-lg leading-relaxed text-charcoal">
+          More than {wildlifeCounts.mammals} mammal and {wildlifeCounts.birds} bird species.
+        </p>
+        <dl class="wild__groups">
+          {
+            groups.map((g) => (
+              <div class="wild__group">
+                <dt>{g.title}</dt>
+                <dd>{g.names.join(' · ')}</dd>
+              </div>
+            ))
+          }
+        </dl>
+        <p class="mt-6 font-body text-sm text-charcoal/75">Species lists on request. Sightings are never guaranteed.</p>
       </div>
     </div>
   </Section>
 
-  <figure class="media-band">
-    <Image
-      src={hideView}
-      alt="The view from a hide over a wetland in the bushveld of RoiSan Reserve."
-      widths={[768, 1280, 1920]}
-      sizes="100vw"
-      loading="lazy"
-    />
-  </figure>
-
-  <Section bg="cream" space="md" labelledby="land-heading">
-    <div class="max-w-3xl">
-      <p class="font-body text-2xs font-semibold uppercase tracking-[0.14em] text-green">Landscapes</p>
-      <h2 id="land-heading" class="mt-4 font-display text-2xl text-earth sm:text-3xl">
-        What is the land like?
-      </h2>
-    </div>
-    <div class="mt-8 grid gap-6 md:grid-cols-3">
-      {
-        landscapes.map((l) => (
-          <article class="wildlife-card">
-            <h3 class="wildlife-card__title">{l.name}</h3>
-            <p class="wildlife-card__blurb">{l.text}</p>
-          </article>
-        ))
-      }
-    </div>
-  </Section>
-
-  <Section bg="cream" space="md" labelledby="wildlife-heading" class="border-t border-hairline">
-    <div class="max-w-3xl">
-      <p class="font-body text-2xs font-semibold uppercase tracking-[0.14em] text-green">
-        Wildlife &amp; birding
-      </p>
-      <h2 id="wildlife-heading" class="mt-4 font-display text-2xl text-earth sm:text-3xl">
-        What animals live on the reserve?
-      </h2>
-      <p class="mt-5 font-body text-base leading-relaxed text-charcoal/85">
-        More than {wildlifeCounts.mammals} mammal and {wildlifeCounts.birds} bird species, including
-        lion, leopard, elephant, buffalo and plains game.
-      </p>
-    </div>
-
-    <div class="mt-10 grid gap-6 sm:grid-cols-2">
-      {
-        wildlifeGroups.map((g) => (
-          <article class="wildlife-card">
-            <h3 class="wildlife-card__title">{g.title}</h3>
-            <p class="wildlife-card__blurb">{g.blurb}</p>
-            <ul class="wildlife-card__list">
-              {g.species.map((s) => (
-                <li>{s}</li>
-              ))}
-            </ul>
-          </article>
-        ))
-      }
-    </div>
-
-    <div class="mt-6 max-w-3xl">
-      <article class="wildlife-card">
-        <h3 class="wildlife-card__title">Birding highlights</h3>
-        <p class="wildlife-card__blurb">
-          A few highlights from more than {wildlifeCounts.birds} species:
-        </p>
-        <ul class="wildlife-card__list wildlife-card__list--wide">
-          {birdingHighlights.map((b) => <li>{b}</li>)}
-        </ul>
-      </article>
-      <p class="mt-5 font-body text-base italic text-charcoal/75">
-        Species lists on request. Sightings are never guaranteed.
-      </p>
-    </div>
-  </Section>
-
   <Section bg="cream" space="md" labelledby="conservation-heading" class="border-t border-hairline">
-    <div class="max-w-3xl">
-      <p class="font-body text-2xs font-semibold uppercase tracking-[0.14em] text-green">Conservation</p>
-      <h2 id="conservation-heading" class="mt-4 font-display text-2xl text-earth sm:text-3xl">
-        Who looks after the reserve?
-      </h2>
-      <p class="mt-5 font-body text-base leading-relaxed text-charcoal">
-        RoiSan Reserve: anti-poaching, fence maintenance and wildlife monitoring.
-      </p>
-      {/* PLACEHOLDER (plan §6.2, open): the fuller conservation story, once the reserve approves it. */}
-    </div>
-
-    <div class="mt-10 max-w-3xl">
-      <div class="logblock">
-        <p class="logblock__kicker">Safety</p>
-        <h2 class="logblock__title">{safety.title}</h2>
-        <p class="logblock__body">{safety.body}</p>
+    <div class="pair">
+      <div>
+        <h2 id="conservation-heading" class="font-display text-2xl text-earth sm:text-3xl">
+          Who looks after the reserve?
+        </h2>
+        <p class="mt-4 font-body text-base leading-relaxed text-charcoal">
+          RoiSan Reserve: anti-poaching, fence maintenance and wildlife monitoring.
+        </p>
+        {/* PLACEHOLDER (plan §6.2, open): the fuller conservation story, once the reserve approves it. */}
+      </div>
+      <div>
+        <h2 class="font-display text-2xl text-earth sm:text-3xl">{safety.title}</h2>
+        <p class="mt-4 font-body text-base leading-relaxed text-charcoal">{safety.body}</p>
       </div>
     </div>
   </Section>
@@ -189,7 +203,7 @@ const landscapes = [
       </p>
       <div class="mt-8 flex flex-wrap gap-4">
         <a href={withBase('/experiences')} class="btn btn-primary">See the experiences</a>
-        <a href={withBase(bookHref)} class="btn btn-ghost">Book Now</a>
+        <a href={withBase(bookHref)} class="btn btn-ghost">Check dates</a>
       </div>
     </div>
   </Section>

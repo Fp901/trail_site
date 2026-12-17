@@ -5390,6 +5390,251 @@
   }
 
   /* Price examples table (Experiences, product pages). */
+  /* --- Discover RoiSan and Experiences redesign (17 December 2026) ------------------------ */
+  /* Location answer beside a facts panel. */
+  .place {
+    display: grid;
+    gap: 2.5rem;
+  }
+  @media (min-width: 1024px) {
+    .place {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: 4rem;
+      align-items: center;
+    }
+  }
+  .place__links {
+    list-style: none;
+    margin: 1.5rem 0 0;
+    padding: 0;
+    display: grid;
+    gap: 0.75rem;
+  }
+  .place__facts {
+    margin: 0;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    border-radius: var(--radius-lg);
+    background-color: var(--color-earth);
+    color: var(--color-cream);
+    overflow: hidden;
+  }
+  .place__facts > div {
+    display: flex;
+    flex-direction: column-reverse;
+    gap: 0.35rem;
+    padding: 1.5rem;
+    border-top: 1px solid color-mix(in srgb, var(--color-ochre) 30%, transparent);
+  }
+  .place__facts > div:nth-child(even) {
+    border-left: 1px solid color-mix(in srgb, var(--color-ochre) 30%, transparent);
+  }
+  .place__facts > div:nth-child(-n + 2) {
+    border-top: 0;
+  }
+  /* The odd one out (5 facts) spans the full width at the bottom. */
+  .place__facts > div:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+  .place__facts dd {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: var(--text-2xl);
+    line-height: 1;
+    white-space: nowrap;
+  }
+  @media (min-width: 480px) {
+    .place__facts dd {
+      font-size: var(--text-3xl);
+    }
+  }
+  .place__facts dt {
+    font-family: var(--font-body);
+    font-size: var(--text-xs);
+    letter-spacing: 0.06em;
+    color: color-mix(in srgb, var(--color-cream) 80%, transparent);
+  }
+
+  /* Landscapes: three photo cards. */
+  .land-cards {
+    list-style: none;
+    margin: 2rem 0 0;
+    padding: 0;
+    display: grid;
+    gap: 2rem;
+  }
+  @media (min-width: 768px) {
+    .land-cards {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 1.5rem;
+    }
+  }
+  .land-card__img {
+    display: block;
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+    border-radius: var(--radius-lg);
+  }
+  .land-card__title {
+    margin-top: 1rem;
+    font-family: var(--font-display);
+    font-size: var(--text-xl);
+    color: var(--color-earth);
+  }
+  .land-card__text {
+    margin-top: 0.35rem;
+    font-family: var(--font-body);
+    color: color-mix(in srgb, var(--color-charcoal) 85%, transparent);
+  }
+
+  /* Wildlife: a tall photo beside calm lists. */
+  .wild {
+    display: grid;
+    gap: 2.5rem;
+  }
+  @media (min-width: 1024px) {
+    .wild {
+      grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+      gap: 4rem;
+      align-items: start;
+    }
+    .wild__media {
+      position: sticky;
+      top: calc(var(--nav-h, 4.5rem) + 1.5rem);
+    }
+  }
+  .wild__img {
+    display: block;
+    width: 100%;
+    aspect-ratio: 3 / 4;
+    object-fit: cover;
+    border-radius: var(--radius-lg);
+  }
+  @media (max-width: 1023px) {
+    .wild__img {
+      aspect-ratio: 3 / 2;
+      object-position: center 30%;
+    }
+  }
+  .wild__groups {
+    margin: 2rem 0 0;
+    display: grid;
+  }
+  .wild__group {
+    padding: 1.1rem 0;
+    border-top: 1px solid var(--color-hairline);
+  }
+  .wild__group dt {
+    font-family: var(--font-body);
+    font-size: var(--text-2xs);
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--color-green);
+  }
+  .wild__group dd {
+    margin: 0.4rem 0 0;
+    font-family: var(--font-body);
+    line-height: 1.7;
+    color: var(--color-charcoal);
+  }
+
+  /* Two columns of equal weight (conservation and safety; pricing; extras). */
+  .pair {
+    display: grid;
+    gap: 2.5rem;
+  }
+  @media (min-width: 1024px) {
+    .pair {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: 4rem;
+    }
+    .pair--price,
+    .pair--media {
+      align-items: center;
+    }
+  }
+  .pair__img {
+    display: block;
+    width: 100%;
+    aspect-ratio: 4 / 5;
+    object-fit: cover;
+    border-radius: var(--radius-lg);
+  }
+  @media (max-width: 1023px) {
+    .pair__img {
+      aspect-ratio: 3 / 2;
+    }
+  }
+  .price-lead {
+    margin: 1.5rem 0 0.75rem;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.5rem 0.75rem;
+  }
+  .price-lead strong {
+    font-family: var(--font-display);
+    font-size: var(--text-5xl);
+    font-weight: 600;
+    line-height: 1;
+    color: var(--color-earth);
+  }
+  .price-lead span {
+    font-family: var(--font-body);
+    font-size: var(--text-lg);
+    color: var(--color-charcoal);
+  }
+  .xp-table.xp-table--full {
+    max-width: none;
+  }
+
+  /* Bush hospitality as a short menu. */
+  .menu-list {
+    list-style: none;
+    margin: 1.5rem 0 0;
+    padding: 0;
+  }
+  .menu-list__item {
+    padding: 1.25rem 0;
+    border-top: 1px solid var(--color-hairline);
+  }
+  .menu-list__head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+  .menu-list__name {
+    font-family: var(--font-display);
+    font-size: var(--text-xl);
+    color: var(--color-earth);
+  }
+  .menu-list__price {
+    font-family: var(--font-display);
+    font-size: var(--text-xl);
+    color: var(--color-earth);
+    white-space: nowrap;
+  }
+  .menu-list__price span {
+    font-family: var(--font-body);
+    font-size: var(--text-sm);
+    color: color-mix(in srgb, var(--color-charcoal) 70%, transparent);
+  }
+  .menu-list__text {
+    margin-top: 0.3rem;
+    font-family: var(--font-body);
+    color: var(--color-charcoal);
+  }
+  .menu-list__fits {
+    margin-top: 0.3rem;
+    font-family: var(--font-body);
+    font-size: var(--text-sm);
+    font-weight: 600;
+    color: var(--color-green);
+  }
+
   .xp-table {
     width: 100%;
     max-width: 32rem;

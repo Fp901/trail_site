@@ -1,12 +1,13 @@
 ---
 // Experiences (/experiences): Part 19; build plan §6.3. The three guided experiences (walks
 // first), how a private departure is priced, and the optional bush hospitality (#bush-hospitality,
-// linked from the FAQ and the experience pages). Every price renders from data.
+// linked from the FAQ and the experience pages). Every price renders from data. Redesigned
+// 17 December 2026: the price rule said once beside its table, the extras as a menu with a photo.
 import Layout from '../../layouts/Layout.astro';
 import Section from '../../components/Section.astro';
 import PageHero from '../../components/PageHero.astro';
 import ExperienceCard from '../../components/ExperienceCard.astro';
-import HospitalityCard from '../../components/HospitalityCard.astro';
+import { Image } from 'astro:assets';
 import { bookHref, withBase } from '../../data/site';
 import {
   experiences,
@@ -18,9 +19,10 @@ import {
   effectivePricePp,
   formatRand,
 } from '../../data/experiences';
-import { hospitality } from '../../data/hospitality';
+import { hospitality, goesWith } from '../../data/hospitality';
 import { webPageSchema, breadcrumbSchema } from '../../data/schema';
 import headerImg from '../../assets/images/walking-route-2.jpg';
+import fireImg from '../../assets/images/lodges/rustwood-fire-pit-dusk.jpg';
 
 const title = 'Guided Bush Walks and Game Drives | Rooiberg Wander';
 const description = `Guided bush walks at dawn and dusk and guided game drives in RoiSan Reserve, Waterberg. ${formatRand(EXPERIENCE_PRICE_PP)} per person, your group only, with optional bush breakfast or sundowners.`;
@@ -59,11 +61,9 @@ const examples = [2, 3, MIN_CHARGED_PARTICIPANTS, 6, MAX_PARTICIPANTS];
     </div>
   </PageHero>
 
-  <Section bg="cream" space="md" labelledby="choose-heading">
-    <h2 id="choose-heading" class="font-display text-2xl text-earth sm:text-3xl">
-      Choose your experience
-    </h2>
-    <ul class="xp-cards xp-cards--walks">
+  <Section bg="cream" space="md" labelledby="choose-heading" containerClass="!pt-4">
+    <h2 id="choose-heading" class="sr-only">The experiences</h2>
+    <ul class="xp-cards xp-cards--walks !mt-0">
       {walks.map((e) => <li><ExperienceCard experience={e} /></li>)}
     </ul>
     <ul class="xp-cards xp-cards--single">
@@ -71,18 +71,27 @@ const examples = [2, 3, MIN_CHARGED_PARTICIPANTS, 6, MAX_PARTICIPANTS];
     </ul>
   </Section>
 
+  {/* Pricing: the rule once, large, beside the worked table. */}
   <Section bg="cream" space="md" labelledby="pricing-heading" class="border-t border-hairline">
-    <div class="max-w-3xl">
-      <p class="font-body text-2xs font-semibold uppercase tracking-[0.14em] text-green">Pricing</p>
-      <h2 id="pricing-heading" class="mt-4 font-display text-2xl text-earth sm:text-3xl">
-        How much does an experience cost?
-      </h2>
-      <p class="mt-5 font-body text-base leading-relaxed text-charcoal">
-        {formatRand(MIN_CHARGE)} for your private group of up to {MIN_CHARGED_PARTICIPANTS}. Each extra guest
-        {formatRand(EXPERIENCE_PRICE_PP)}, up to {MAX_PARTICIPANTS}. VAT included, paid in full at booking.
-      </p>
-      <table class="xp-table">
-        <caption>What a departure costs, by group size</caption>
+    <div class="pair pair--price">
+      <div>
+        <h2 id="pricing-heading" class="font-display text-3xl text-earth sm:text-4xl">
+          How much does an experience cost?
+        </h2>
+        <p class="price-lead">
+          <strong>{formatRand(MIN_CHARGE)}</strong>
+          <span>for your private group of up to {MIN_CHARGED_PARTICIPANTS}</span>
+        </p>
+        <p class="font-body text-base leading-relaxed text-charcoal">
+          Each extra guest {formatRand(EXPERIENCE_PRICE_PP)}, up to {MAX_PARTICIPANTS}. VAT included, paid in full at booking.
+        </p>
+        <p class="mt-4 font-body text-sm leading-relaxed text-charcoal/80">
+          Larger groups book two departures. Accommodation is booked with the lodges.{' '}
+          <a href={withBase('/accommodation')} class="underline decoration-ochre underline-offset-4">See where to stay</a>.
+        </p>
+      </div>
+      <table class="xp-table xp-table--full !mt-0">
+        <caption class="sr-only">What a departure costs, by group size</caption>
         <thead>
           <tr><th scope="col">People</th><th scope="col">You pay</th><th scope="col">Each person</th></tr>
         </thead>
@@ -98,28 +107,39 @@ const examples = [2, 3, MIN_CHARGED_PARTICIPANTS, 6, MAX_PARTICIPANTS];
           }
         </tbody>
       </table>
-      <p class="mt-5 font-body text-sm leading-relaxed text-charcoal/80">
-        Larger groups book two departures. Accommodation is booked with the lodges.{' '}
-        <a href={withBase('/accommodation')} class="underline decoration-ochre underline-offset-4">See where to stay</a>.
-      </p>
     </div>
   </Section>
 
+  {/* Extras as a short menu beside one photo, instead of three text boxes. */}
   <Section bg="cream" space="md" labelledby="bush-hospitality" class="border-t border-hairline">
-    <div class="max-w-3xl">
-      <p class="font-body text-2xs font-semibold uppercase tracking-[0.14em] text-green">
-        Optional extras
-      </p>
-      <h2 id="bush-hospitality" class="mt-4 font-display text-2xl text-earth sm:text-3xl">
-        Bush hospitality
-      </h2>
-      <p class="mt-5 font-body text-base leading-relaxed text-charcoal">
-        Added to an experience, charged per guest.
-      </p>
+    <div class="pair pair--media">
+      <Image
+        src={fireImg}
+        alt="A fire burning in a stone fire pit at dusk, with the hills beyond."
+        class="pair__img"
+        widths={[480, 720, 960]}
+        sizes="(min-width: 1024px) 45vw, 100vw"
+        loading="lazy"
+      />
+      <div>
+        <h2 id="bush-hospitality" class="font-display text-3xl text-earth sm:text-4xl">Bush hospitality</h2>
+        <p class="mt-4 font-body text-base text-charcoal/85">Optional, added to an experience, charged per guest.</p>
+        <ul class="menu-list">
+          {
+            hospitality.map((h) => (
+              <li class="menu-list__item">
+                <div class="menu-list__head">
+                  <h3 class="menu-list__name">{h.name}</h3>
+                  <p class="menu-list__price">{formatRand(h.pricePp)}<span> pp</span></p>
+                </div>
+                <p class="menu-list__text">{h.summary}</p>
+                <p class="menu-list__fits">{goesWith(h.slug)}</p>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
     </div>
-    <ul class="hosp-cards">
-      {hospitality.map((h) => <li><HospitalityCard item={h} /></li>)}
-    </ul>
   </Section>
 
   <Section bg="earth" space="md" labelledby="xp-cta-heading">
@@ -131,7 +151,7 @@ const examples = [2, 3, MIN_CHARGED_PARTICIPANTS, 6, MAX_PARTICIPANTS];
         Choose a date, an experience and any extras.
       </p>
       <div class="mt-8 flex flex-wrap gap-4">
-        <a href={withBase(bookHref)} class="btn btn-primary">Book Now</a>
+        <a href={withBase(bookHref)} class="btn btn-primary">Check dates</a>
         <a href={withBase('/itineraries')} class="btn btn-ghost">See suggested itineraries</a>
       </div>
     </div>
