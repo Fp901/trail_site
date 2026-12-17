@@ -25,6 +25,7 @@ import {
   TAPER_END_DISPLAY,
 } from '../data/rates';
 import { getSupabaseAdmin } from '../lib/supabase';
+import { buildBookingRequest } from '../lib/booking-request';
 import { payments } from '../lib/payments';
 import {
   sendInquiryNotification,
@@ -629,7 +630,14 @@ export const server = {
       email: z.string().trim().email('Please enter a valid email address.').max(180),
       groupSize: z.string().trim().max(40).optional(),
       targetDates: z.string().trim().max(120).optional(),
-      message: z.string().trim().min(20, 'Please include a message of at least 20 characters.').max(2000),
+      // The /book form's structured request (src/lib/booking-request.ts checks it). Without an
+      // experience this is a plain enquiry and the message is required, as before.
+      experience: z.string().trim().max(40).optional(),
+      period: z.string().trim().max(20).optional(),
+      date: z.string().trim().max(10).optional(),
+      participants: z.number().int().optional(),
+      extras: z.array(z.string().trim().max(40)).max(5).optional(),
+      message: z.string().trim().max(2000).optional().default(''),
       // POPIA: marketing consent is opt-in only. Absent (the solo panel, older clients) means no.
       marketingOptIn: z.boolean().optional().default(false),
       company: z.string().max(0).optional(), // honeypot
@@ -653,13 +661,37 @@ export const server = {
       const name = input.name.trim().replace(/\s+/g, ' ');
       const email = input.email.trim().toLowerCase();
 
+      // A booking request carries a checked summary; a plain enquiry needs a real message.
+      let message = input.message;
+      let groupSize = input.groupSize;
+      let targetDates = input.targetDates;
+      if (input.experience) {
+        const today = new Date().toLocaleDateString('en-CA', { timeZone: 'Africa/Johannesburg' });
+        const req = buildBookingRequest(
+          {
+            experience: input.experience,
+            period: input.period,
+            date: input.date ?? '',
+            participants: input.participants ?? 0,
+            extras: input.extras,
+          },
+          today,
+        );
+        if (!req.ok) throw new ActionError({ code: 'BAD_REQUEST', message: req.message });
+        message = message ? `${req.summary}\n\n${message}` : req.summary;
+        groupSize = req.groupSize;
+        targetDates = req.date;
+      } else if (message.length < 20) {
+        throw new ActionError({ code: 'BAD_REQUEST', message: 'Please include a message of at least 20 characters.' });
+      }
+
       const supabase = getSupabaseAdmin();
       const { error } = await supabase.from('inquiries').insert({
         name,
         email,
-        group_size: input.groupSize ?? null,
-        target_dates: input.targetDates ?? null,
-        message: input.message,
+        group_size: groupSize ?? null,
+        target_dates: targetDates ?? null,
+        message,
         marketing_opt_in: input.marketingOptIn === true,
       });
       if (error) {
@@ -676,9 +708,9 @@ export const server = {
           replyTo: email,
           name,
           email,
-          groupSize: input.groupSize,
-          targetDates: input.targetDates,
-          message: input.message,
+          groupSize,
+          targetDates,
+          message,
         });
       } catch {
         // Stored already; notification failure shouldn't fail the user's submission.

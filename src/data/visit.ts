@@ -68,7 +68,7 @@ export const visitFaqs: Faq[] = [
   {
     id: 'pricing',
     q: 'How much does an experience cost?',
-    a: `${formatRand(EXPERIENCE_PRICE_PP)} per person, VAT included. Private departures take up to ${MAX_PARTICIPANTS} people, minimum ${formatRand(MIN_CHARGE)} (the price of ${MIN_CHARGED_PARTICIPANTS}). Paid in full at booking.`,
+    a: `${formatRand(MIN_CHARGE)} for your private group of up to ${MIN_CHARGED_PARTICIPANTS}. Each extra guest ${formatRand(EXPERIENCE_PRICE_PP)}, up to ${MAX_PARTICIPANTS}. VAT included, paid in full at booking.`,
   },
   {
     id: 'group-size',

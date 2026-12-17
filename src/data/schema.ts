@@ -2,7 +2,7 @@
 // data is ever passed to set:html (Part 11.3). Keep values faithful — no invented facts.
 import { site } from './site';
 
-const ORG_ID = `${site.url}/#organization`;
+const ORG_ID = `${site.canonicalUrl}/#organization`;
 
 export const organizationSchema = {
   '@context': 'https://schema.org',
@@ -11,7 +11,7 @@ export const organizationSchema = {
   name: site.name,
   // legalName intentionally omitted — the registered company is being formed and its formal
   // name is not yet known (no invented facts; add legalName once confirmed).
-  url: site.url,
+  url: site.canonicalUrl,
   description: site.defaultDescription,
   areaServed: 'Waterberg, Limpopo, South Africa',
   // The brand's other official pages, so search engines treat them and the site as one entity.
@@ -24,7 +24,7 @@ export const organizationSchema = {
 };
 
 export function webPageSchema(opts: { path: string; name: string; description: string }) {
-  const url = new URL(opts.path, site.url).href;
+  const url = new URL(opts.path, site.canonicalUrl).href;
   return {
     '@context': 'https://schema.org',
     '@type': 'WebPage',
@@ -33,7 +33,7 @@ export function webPageSchema(opts: { path: string; name: string; description: s
     name: opts.name,
     description: opts.description,
     inLanguage: site.locale,
-    isPartOf: { '@type': 'WebSite', name: site.name, url: site.url },
+    isPartOf: { '@type': 'WebSite', name: site.name, url: site.canonicalUrl },
   };
 }
 
@@ -45,7 +45,7 @@ export function breadcrumbSchema(items: { name: string; path: string }[]) {
       '@type': 'ListItem',
       position: i + 1,
       name: it.name,
-      item: new URL(it.path, site.url).href,
+      item: new URL(it.path, site.canonicalUrl).href,
     })),
   };
 }
@@ -99,11 +99,11 @@ export function touristAttractionSchema(opts: { name: string; description: strin
 export const touristDestinationSchema = {
   '@context': 'https://schema.org',
   '@type': 'TouristDestination',
-  '@id': `${site.url}/discover-roisan#destination`,
+  '@id': `${site.canonicalUrl}/discover-roisan#destination`,
   name: 'RoiSan Reserve',
   description:
     'A private, malaria-free Big Five reserve of about 15,000 ha near Rooiberg in the Waterberg, Limpopo, about 2.5 hours from OR Tambo International Airport.',
-  url: `${site.url}/discover-roisan`,
+  url: `${site.canonicalUrl}/discover-roisan`,
   touristType: ['Guided bush walks', 'Game drives', 'Birding'],
   address: {
     '@type': 'PostalAddress',
@@ -119,10 +119,11 @@ export function experienceTripSchema(opts: {
   slug: string;
   name: string;
   description: string;
+  kind: 'walk' | 'drive';
   pricePp: number;
   minChargeText: string;
 }) {
-  const url = `${site.url}/experiences/${opts.slug}`;
+  const url = `${site.canonicalUrl}/experiences/${opts.slug}`;
   return {
     '@context': 'https://schema.org',
     '@type': 'TouristTrip',
@@ -130,16 +131,16 @@ export function experienceTripSchema(opts: {
     name: opts.name,
     description: opts.description,
     url,
-    touristType: ['Guided bush walk', 'Wildlife experience'],
+    touristType: opts.kind === 'walk' ? ['Guided bush walk', 'Walking safari'] : ['Game drive', 'Wildlife viewing'],
     provider: { '@id': ORG_ID },
-    itinerary: { '@id': `${site.url}/discover-roisan#destination` },
+    itinerary: { '@id': `${site.canonicalUrl}/discover-roisan#destination` },
     offers: {
       '@type': 'Offer',
       price: opts.pricePp,
       priceCurrency: 'ZAR',
       description: `Per person, VAT included. ${opts.minChargeText}`,
       availability: 'https://schema.org/InStock',
-      url: `${site.url}/book`,
+      url: `${site.canonicalUrl}/book`,
       seller: { '@id': ORG_ID },
     },
   };
@@ -153,7 +154,7 @@ export function lodgingBusinessSchema(opts: { name: string; description: string;
     name: opts.name,
     description: opts.description,
     ...(opts.url ? { url: opts.url } : {}),
-    containedInPlace: { '@id': `${site.url}/discover-roisan#destination` },
+    containedInPlace: { '@id': `${site.canonicalUrl}/discover-roisan#destination` },
     address: {
       '@type': 'PostalAddress',
       addressLocality: 'Rooiberg',
@@ -166,7 +167,7 @@ export function lodgingBusinessSchema(opts: { name: string; description: string;
 // BlogPosting for one published article on /blog (CLAUDE.md Part 18, migration 0025). Built only
 // from the article's own published fields; the publisher is the Organization above.
 export function blogPostingSchema(opts: { path: string; headline: string; description: string; datePublished: string; image?: string }) {
-  const url = new URL(opts.path, site.url).href;
+  const url = new URL(opts.path, site.canonicalUrl).href;
   return {
     '@context': 'https://schema.org',
     '@type': 'BlogPosting',
@@ -178,16 +179,16 @@ export function blogPostingSchema(opts: { path: string; headline: string; descri
     datePublished: opts.datePublished,
     dateModified: opts.datePublished,
     inLanguage: site.locale,
-    ...(opts.image ? { image: new URL(opts.image, site.url).href } : {}),
+    ...(opts.image ? { image: new URL(opts.image, site.canonicalUrl).href } : {}),
     author: { '@id': ORG_ID },
     publisher: { '@id': ORG_ID },
-    isPartOf: { '@id': `${new URL('/blog', site.url).href}#blog` },
+    isPartOf: { '@id': `${new URL('/blog', site.canonicalUrl).href}#blog` },
   };
 }
 
 // The blog itself, listing its articles.
 export function blogSchema(opts: { description: string; posts: { path: string; headline: string; datePublished: string }[] }) {
-  const url = new URL('/blog', site.url).href;
+  const url = new URL('/blog', site.canonicalUrl).href;
   return {
     '@context': 'https://schema.org',
     '@type': 'Blog',
@@ -200,7 +201,7 @@ export function blogSchema(opts: { description: string; posts: { path: string; h
     blogPost: opts.posts.map((p) => ({
       '@type': 'BlogPosting',
       headline: p.headline,
-      url: new URL(p.path, site.url).href,
+      url: new URL(p.path, site.canonicalUrl).href,
       datePublished: p.datePublished,
     })),
   };

@@ -38,6 +38,7 @@ export interface Experience {
   kind: ExperienceKind;
   periods: Period[]; // when it runs; times come from timetable.ts
   summary: string; // one line, for cards
+  bestFor: string; // one line: who or what it suits best
   description: string[]; // product page paragraphs
   hospitality: HospitalitySlug[]; // add-ons that fit after it (server-checked)
   accent: 'day2' | 'day3' | 'day4'; // reuses the original per-day accent tokens
@@ -54,6 +55,7 @@ export const experiences: Experience[] = [
     periods: ['morning'],
     summary: 'A guided bush walk at first light, when the bush is cool and most active.',
     description: ['Fresh tracks, birdsong and Big Five country on foot, with two trail guides and your group only.'],
+    bestFor: 'The most animal activity, cool air and fresh tracks.',
     hospitality: ['bush-breakfast'],
     accent: 'day2', // ochre
     minAge: null,
@@ -67,6 +69,7 @@ export const experiences: Experience[] = [
     periods: ['afternoon'],
     summary: 'A guided afternoon bush walk that ends before sunset.',
     description: ['Walk as the heat eases and the game starts to move. End with sundowners or a Bush Braai.'],
+    bestFor: 'Golden-hour light, ending with sundowners or a Bush Braai.',
     hospitality: ['sundowners', 'bush-braai'],
     accent: 'day4', // terracotta
     minAge: null,
@@ -81,6 +84,7 @@ export const experiences: Experience[] = [
     summary: 'A guided game drive in an open safari vehicle, morning or afternoon.',
     description: ['Cover more of the reserve in search of the Big Five. Afternoon drives can end with sundowners or a Bush Braai.'],
     // Breakfast after a MORNING drive is OPEN 15; the spec lists the Dawn Wander only.
+    bestFor: 'Covering more ground, and guests who prefer not to walk.',
     hospitality: ['sundowners', 'bush-braai'],
     accent: 'day3', // green
     minAge: null,
@@ -120,8 +124,15 @@ export function modeLabel(e: Experience): string {
   return `${e.kind === 'walk' ? 'On foot' : 'Open vehicle'} · ${when}`;
 }
 
-// The honest price line for cards and the booking card: a departure is private, so a couple does
-// not pay R795 each. "R795 per person · your group only, minimum R3,180".
+// The group price, said the way it works (17 December 2026 audit): the minimum covers up to 4,
+// and each guest after that adds the per-person price. Every figure comes from the constants.
+// "R3,180 for your private group of up to 4. Each extra guest R795, up to 8."
+export function groupPrice(): string {
+  return `${formatRand(MIN_CHARGE)} for up to ${MIN_CHARGED_PARTICIPANTS}`;
+}
+export function extraGuestPrice(): string {
+  return `Each extra guest ${formatRand(EXPERIENCE_PRICE_PP)}, up to ${MAX_PARTICIPANTS}`;
+}
 export function priceLine(): string {
-  return `${formatRand(EXPERIENCE_PRICE_PP)} per person · your group only, minimum ${formatRand(MIN_CHARGE)}`;
+  return `${formatRand(MIN_CHARGE)} for your private group of up to ${MIN_CHARGED_PARTICIPANTS}. ${extraGuestPrice()}.`;
 }

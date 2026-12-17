@@ -51,10 +51,15 @@ const hasSocial = Boolean(site.social.instagram || site.social.facebook);
               </li>
             ))
           }
-          {/* The Journal (the blog) lives in the footer, not the header nav (Part 19.4). */}
-          <li>
-            <a href={withBase('/blog')} class="footer-link font-body text-sm text-cream/85">Journal</a>
-          </li>
+          {/* The Journal (the blog) lives in the footer, not the header nav (Part 19.4). The static
+              demo has no blog (it is rendered on demand from the database), so no link there. */}
+          {
+            !import.meta.env.STATIC_DEMO && (
+              <li>
+                <a href={withBase('/blog')} class="footer-link font-body text-sm text-cream/85">Journal</a>
+              </li>
+            )
+          }
         </ul>
       </nav>
 

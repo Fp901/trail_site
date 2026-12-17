@@ -10,6 +10,19 @@ marked done. Dates are the working dates.
 
 ---
 
+## 2026-12-17: Audit fixes, week 1 (funnel, pricing clarity, technical)
+
+From the 17 December market research and site audit.
+- Pricing said the way it works, everywhere, from the constants: "R3,180 for your private group of up to 4. Each extra guest R795, up to 8." (`groupPrice`, `extraGuestPrice`, `priceLine`).
+- Hero: price in the subline ("From R3,180 for up to 4 guests"); buttons "Check dates" and "Compare walks and drives".
+- Experience cards and the booking card: duration (computed from the timetable, `durationLabel`) and a "Best for" line per experience.
+- Home steps reordered so the walk comes first: choose, send your date and group, stay on the reserve (lodges as a reference list; their booking links are still to come).
+- /book: a real booking request. Experience, time of day (game drive only), date, group size and the extras that fit, with a running estimate; the message is optional. The server re-checks every field and works out the estimate itself (`src/lib/booking-request.ts`, tested in `verify-experience-pricing`); no migration, the checked summary is stored in the message.
+- Static demo build (GitHub Pages): noindex on every page, no Vercel scripts (they 404 there), no Journal link (`import.meta.env.STATIC_DEMO`).
+- JSON-LD uses the canonical host (rooibergwander.co.za) everywhere; the game drive's touristType is "Game drive", "Wildlife viewing".
+- The stats bar keeps its right edge clear below 1280px, so the always-visible WhatsApp button never covers a stat.
+
+
 ## 2026-12-17: WhatsApp button always visible
 
 - The floating WhatsApp button now shows on every page and screen size, at all times (it was phone only, and only while scrolling up). The footer keeps room beneath it so it never covers the Privacy link; it hides while the mobile menu is open.

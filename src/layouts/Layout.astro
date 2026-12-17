@@ -52,7 +52,10 @@ const {
 } = Astro.props;
 // Never count private pages: the admin, and links that carry a guest's token or booking reference
 // in the address (the path is what Vercel records).
-const track = !/^\/(admin|pretrip|trip-info|booking)(\/|$)/.test(Astro.url.pathname);
+// The GitHub Pages demo has no Vercel scripts (they 404 there) and must never compete with the
+// live site in search, so it is noindex throughout.
+const demo = import.meta.env.STATIC_DEMO === true;
+const track = !demo && !/^\/(admin|pretrip|trip-info|booking)(\/|$)/.test(Astro.url.pathname);
 ---
 
 <!doctype html>
@@ -71,7 +74,7 @@ const track = !/^\/(admin|pretrip|trip-info|booking)(\/|$)/.test(Astro.url.pathn
       path={path}
       image={image}
       type={type}
-      noindex={noindex}
+      noindex={noindex || demo}
       jsonLd={jsonLd}
     />
     {/* No <ClientRouter /> (Part 11.2): each page's <meta> CSP only lists the hashes of its own

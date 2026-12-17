@@ -2975,6 +2975,29 @@
      44px tall, padding) and was also catching these, blowing the box up and pushing the text to
      the far edge; the reset below is scoped to the tick. The whole label row is the tap target,
      so the box can stay small and the target still clears 44px. */
+  /* The booking request hides fields that do not apply (time of day, extras); [hidden] must win
+     over the display rules on .form-field and .bform__check. */
+  .bform [hidden] {
+    display: none !important;
+  }
+  .bform__extras {
+    border: 0;
+    padding: 0;
+    margin-inline: 0;
+  }
+  .bform__estimate {
+    margin-top: 1.5rem;
+    font-family: var(--font-display);
+    font-size: var(--text-xl);
+    color: var(--color-earth);
+  }
+  .bform__estimate-note {
+    margin-top: 0.35rem;
+    margin-bottom: 1.5rem;
+    font-family: var(--font-body);
+    font-size: var(--text-sm);
+    color: color-mix(in srgb, var(--color-charcoal) 75%, transparent);
+  }
   .bform__check {
     display: flex;
     align-items: flex-start;
@@ -4790,6 +4813,14 @@
   .statsbar__item:nth-child(-n + 2) {
     border-top: 0;
   }
+  /* The WhatsApp button is fixed bottom-right and always visible. On first load the stats bar sits
+     at the bottom of the screen, so below 1280px its right edge is kept clear for the button and
+     no stat is ever hidden under it (17 December 2026 audit). Wider screens clear it already. */
+  @media (max-width: 1279.98px) {
+    .statsbar__grid {
+      padding-right: 4.5rem;
+    }
+  }
   @media (min-width: 768px) {
     .statsbar__grid {
       grid-template-columns: repeat(4, 1fr);
@@ -5002,6 +5033,30 @@
     font-size: var(--text-base);
     font-weight: 600;
     color: var(--accent-ink, var(--color-earth));
+  }
+  .xp-card__facts {
+    margin-top: 0.9rem;
+    display: grid;
+    gap: 0.35rem;
+    font-family: var(--font-body);
+    font-size: var(--text-sm);
+  }
+  .xp-card__facts div {
+    display: grid;
+    grid-template-columns: 5.5rem 1fr;
+    gap: 0.75rem;
+  }
+  .xp-card__facts dt {
+    font-size: var(--text-2xs);
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--color-green);
+    padding-top: 0.15rem;
+  }
+  .xp-card__facts dd {
+    margin: 0;
+    color: var(--color-charcoal);
   }
   .xp-card__extras {
     padding-top: 0.6rem;

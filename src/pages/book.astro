@@ -3,19 +3,19 @@
 // site can launch before the experience booking engine (Phase 1b) replaces the form with the
 // five-step booking island at this same URL. /rates 301s here.
 //
-// ?experience=<slug> and ?itinerary=<slug> (from the experience and itinerary pages) prefill the
-// message on the client: values are matched against the known slugs and written with .value,
-// never as HTML.
+// ?experience=<slug> preselects the experience (InquiryForm reads it, known slugs only);
+// ?itinerary=<slug> prefills the message with the itinerary's name. Values are matched against the known slugs and
+// written with .value, never as HTML.
 import Layout from '../layouts/Layout.astro';
 import Section from '../components/Section.astro';
 import InquiryForm from '../components/InquiryForm.astro';
 import { site, withBase } from '../data/site';
-import { experiences, EXPERIENCE_PRICE_PP, formatRand, priceLine } from '../data/experiences';
+import { priceLine } from '../data/experiences';
 import { itineraries } from '../data/itineraries';
 import { webPageSchema, breadcrumbSchema } from '../data/schema';
 
 const title = 'Book a Guided Walk or Game Drive in RoiSan | Rooiberg Wander';
-const description = `Book a guided bush walk or game drive in RoiSan Reserve, Waterberg. ${formatRand(EXPERIENCE_PRICE_PP)} per person, a private departure for your group.`;
+const description = `Book a private guided bush walk or game drive in RoiSan Reserve, Waterberg. ${priceLine()}`;
 
 const jsonLd = [
   webPageSchema({ path: '/book', name: title, description }),
@@ -27,7 +27,6 @@ const jsonLd = [
 
 // Names the client script may prefill with: only these known values are ever written.
 const prefill = {
-  experience: Object.fromEntries(experiences.map((e) => [e.slug, e.name])),
   itinerary: Object.fromEntries(itineraries.map((i) => [i.slug, i.name])),
 };
 ---
@@ -40,11 +39,11 @@ const prefill = {
         Book an experience
       </h1>
       <p class="mt-6 font-body text-lg leading-relaxed text-charcoal sm:text-xl">
-        Tell us the experience, date and group size, and we will confirm your departure. Instant
+        Choose your experience, date and group, and we will confirm your private departure. Instant
         online booking is coming soon.
       </p>
       <p class="mt-4 font-body text-base leading-relaxed text-charcoal/85">
-        {priceLine()}, VAT included.{' '}
+        {priceLine()} VAT included.{' '}
         <a href={withBase('/experiences')} class="underline decoration-ochre underline-offset-4">See the experiences</a>.
       </p>
     </div>
@@ -63,13 +62,13 @@ const prefill = {
 </Layout>
 
 <script>
-  // Prefill the enquiry message from ?experience= / ?itinerary=. Only names from the server's own
+  // Prefill the message from ?itinerary=. Only names from the server's own
   // list are used (the query value is a lookup key, never echoed), written with .value.
   function prefillEnquiry() {
     const root = document.getElementById('book-enquiry');
     const message = document.querySelector<HTMLTextAreaElement>('#iq-message');
     if (!root || !message || message.value) return;
-    let names: { experience: Record<string, string>; itinerary: Record<string, string> };
+    let names: { itinerary: Record<string, string> };
     try {
       names = JSON.parse(root.dataset.prefill ?? '{}');
     } catch {
@@ -78,10 +77,8 @@ const prefill = {
     const params = new URLSearchParams(window.location.search);
     const pick = (list: Record<string, string> | undefined, key: string | null) =>
       list && key && Object.hasOwn(list, key) && typeof list[key] === 'string' ? list[key] : null;
-    const exp = pick(names.experience, params.get('experience'));
     const itin = pick(names.itinerary, params.get('itinerary'));
     if (itin) message.value = `We would like to book the experiences in ${itin}. Our dates are: `;
-    else if (exp) message.value = `We would like to book ${exp}. Our date is: `;
   }
   prefillEnquiry();
   document.addEventListener('astro:page-load', prefillEnquiry);

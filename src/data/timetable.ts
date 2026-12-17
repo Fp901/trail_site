@@ -109,3 +109,13 @@ export function minutesBetween(slot: Slot): number {
   const toMin = (t: string) => Number(t.slice(0, 2)) * 60 + Number(t.slice(3, 5));
   return toMin(slot.end) - toMin(slot.start);
 }
+
+// --- Duration --------------------------------------------------------------------------------
+const hm = (m: number) => (m % 60 ? `${Math.floor(m / 60)} h ${m % 60}` : `${m / 60} h`);
+// The shortest to longest outing across every season and period it runs, e.g. "2 h 45 to 3 h".
+export function durationLabel(kind: 'walk' | 'drive', periods: Period[]): string {
+  const mins = seasons.flatMap((s) => periods.map((p) => minutesBetween(p === 'morning' ? s.morning[kind] : s.afternoon[kind])));
+  const lo = Math.min(...mins);
+  const hi = Math.max(...mins);
+  return lo === hi ? hm(lo) : `${hm(lo)} to ${hm(hi)}`;
+}

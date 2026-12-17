@@ -10,6 +10,8 @@ declare module '@fontsource-variable/*';
 // they are read lazily at runtime. PUBLIC_* are exposed to the client; the rest are server-only.
 interface ImportMetaEnv {
   readonly PUBLIC_SITE_URL?: string;
+  // Build-time flag (astro.config.mjs vite.define): true only in the GitHub Pages demo build.
+  readonly STATIC_DEMO: boolean;
   readonly PUBLIC_SUPABASE_URL?: string;
   readonly PUBLIC_SUPABASE_ANON_KEY?: string;
   readonly PUBLIC_PAYSTACK_PUBLIC_KEY?: string;

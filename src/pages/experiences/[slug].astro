@@ -26,7 +26,7 @@ import {
 } from '../../data/experiences';
 import { experienceMedia } from '../../data/experience-media';
 import { hospitalityBySlug } from '../../data/hospitality';
-import { seasons, seasonFor, minutesBetween, type Season } from '../../data/timetable';
+import { seasons, seasonFor, minutesBetween, durationLabel, type Season } from '../../data/timetable';
 import { safety, whatToBring } from '../../data/visit';
 import { webPageSchema, breadcrumbSchema, experienceTripSchema } from '../../data/schema';
 
@@ -73,6 +73,7 @@ const jsonLd = [
     slug: e.slug,
     name: e.name,
     description: [e.summary, ...e.description].join(' '),
+    kind: e.kind,
     pricePp: EXPERIENCE_PRICE_PP,
     minChargeText,
   }),
@@ -116,11 +117,19 @@ const jsonLd = [
 
       <aside class="xp-book" aria-labelledby="xp-book-heading">
         <h2 id="xp-book-heading" class="sr-only">Book {e.name}</h2>
-        <p class="xp-book__price">{formatRand(EXPERIENCE_PRICE_PP)} <span>per person, VAT included</span></p>
+        <p class="xp-book__price">{formatRand(MIN_CHARGE)} <span>for your private group of up to {MIN_CHARGED_PARTICIPANTS}, VAT included</span></p>
         <dl class="xp-book__facts">
           <div>
-            <dt>Your group only</dt>
-            <dd>Up to {MAX_PARTICIPANTS} people. Minimum charge {formatRand(MIN_CHARGE)}, the price of {MIN_CHARGED_PARTICIPANTS}.</dd>
+            <dt>Each extra guest</dt>
+            <dd>{formatRand(EXPERIENCE_PRICE_PP)}, up to {MAX_PARTICIPANTS} people</dd>
+          </div>
+          <div>
+            <dt>Duration</dt>
+            <dd>{durationLabel(e.kind, e.periods)}</dd>
+          </div>
+          <div>
+            <dt>Best for</dt>
+            <dd>{e.bestFor}</dd>
           </div>
           {
             e.periods.map((p) => {

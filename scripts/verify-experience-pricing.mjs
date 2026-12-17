@@ -13,7 +13,8 @@ import {
   effectivePricePp,
   isValidParticipants,
 } from '../src/data/experiences.ts';
-import { hospitality, fits, eligibleExperiences } from '../src/data/hospitality.ts';
+import { hospitality, hospitalityBySlug, fits, eligibleExperiences } from '../src/data/hospitality.ts';
+import { buildBookingRequest } from '../src/lib/booking-request.ts';
 import { itineraries } from '../src/data/itineraries.ts';
 
 let failures = 0;
@@ -98,6 +99,23 @@ for (const it of itineraries) {
     }
   }
   eq(`${it.slug}: days = nights + 1`, it.days.length, it.nights + 1);
+}
+
+// --- The /book request (src/lib/booking-request.ts): server checks and the estimate ----------
+{
+  const today = '2027-03-01';
+  const ok = (x) => buildBookingRequest(x, today);
+  const a = ok({ experience: 'dawn-wander', date: '2027-03-02', participants: 2, extras: ['bush-breakfast'] });
+  eq('request: 2 on the Dawn Wander with breakfast = minimum + 2 breakfasts', a.ok && a.totalRand, MIN_CHARGE + 2 * hospitalityBySlug('bush-breakfast').pricePp);
+  const b = ok({ experience: 'game-drive', period: 'afternoon', date: '2027-03-02', participants: 6, extras: ['sundowners'] });
+  eq('request: 6 on an afternoon drive with sundowners', b.ok && b.totalRand, 6 * EXPERIENCE_PRICE_PP + 6 * hospitalityBySlug('sundowners').pricePp);
+  eq('request: sundowners refused on a MORNING drive', ok({ experience: 'game-drive', period: 'morning', date: '2027-03-02', participants: 2, extras: ['sundowners'] }).ok, false);
+  eq('request: breakfast refused on the Dusk Wander', ok({ experience: 'dusk-wander', date: '2027-03-02', participants: 2, extras: ['bush-breakfast'] }).ok, false);
+  eq('request: a drive needs a time of day', ok({ experience: 'game-drive', date: '2027-03-02', participants: 2 }).ok, false);
+  eq('request: today is refused', ok({ experience: 'dawn-wander', date: today, participants: 2 }).ok, false);
+  eq('request: 9 people refused', ok({ experience: 'dawn-wander', date: '2027-03-02', participants: 9 }).ok, false);
+  eq('request: unknown experience refused', ok({ experience: 'night-drive', date: '2027-03-02', participants: 2 }).ok, false);
+  eq('request: a malformed date refused', ok({ experience: 'dawn-wander', date: '2027-13-45', participants: 2 }).ok, false);
 }
 
 if (failures) {

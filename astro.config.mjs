@@ -139,5 +139,7 @@ export default defineConfig({
   // Do NOT add @astrojs/tailwind or a tailwind.config.* — that is the deprecated v3 path.
   vite: {
     plugins: [tailwindcss()],
+    // True only in the GitHub Pages demo build: no Vercel scripts, no Journal link, noindex.
+    define: { 'import.meta.env.STATIC_DEMO': JSON.stringify(isStatic) },
   },
 });

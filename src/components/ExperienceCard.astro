@@ -6,7 +6,8 @@
 // smaller than the walks on Home and Experiences).
 import { Image } from 'astro:assets';
 import { withBase } from '../data/site';
-import { EXPERIENCE_PRICE_PP, MIN_CHARGE, formatRand, modeLabel, type Experience } from '../data/experiences';
+import { EXPERIENCE_PRICE_PP, MIN_CHARGE, MIN_CHARGED_PARTICIPANTS, MAX_PARTICIPANTS, formatRand, modeLabel, type Experience } from '../data/experiences';
+import { durationLabel } from '../data/timetable';
 import { hospitalityBySlug } from '../data/hospitality';
 import { experienceMedia } from '../data/experience-media';
 
@@ -46,9 +47,13 @@ const extras = e.hospitality
   <div class="home-lodge__body">
     <Heading class="home-lodge__name">{e.name}</Heading>
     <p class="home-lodge__role">{e.summary}</p>
+    <dl class="xp-card__facts">
+      <div><dt>Duration</dt><dd>{durationLabel(e.kind, e.periods)}</dd></div>
+      <div><dt>Best for</dt><dd>{e.bestFor}</dd></div>
+    </dl>
     <p class="xp-card__price">
-      <strong>{formatRand(EXPERIENCE_PRICE_PP)} per person</strong>
-      <span>Your group only, minimum {formatRand(MIN_CHARGE)}</span>
+      <strong>{formatRand(MIN_CHARGE)} for your group of up to {MIN_CHARGED_PARTICIPANTS}</strong>
+      <span>Each extra guest {formatRand(EXPERIENCE_PRICE_PP)}, up to {MAX_PARTICIPANTS}</span>
     </p>
     {extras && <p class="xp-card__extras">Add: {extras}</p>}
   </div>

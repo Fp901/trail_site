@@ -113,7 +113,8 @@ const reasons = [
     </p>
   </Section>
 
-  {/* How it works: the stay is booked with a lodge, the experiences here. */}
+  {/* How it works: the walk is booked first; the lodges are a reference list (17 Dec 2026 audit:
+      the lodges have no booking links yet, so a lodge-first step dead-ended). */}
   <Section bg="cream" space="md" labelledby="how-heading" class="border-t border-hairline">
     <div class="max-w-3xl">
       <p class="font-body text-2xs font-semibold uppercase tracking-[0.14em] text-green">How it works</p>
@@ -124,8 +125,18 @@ const reasons = [
     <ol class="howit howit--three">
       <li class="howit__step">
         <span class="howit__num" aria-hidden="true">1</span>
-        <h3 class="howit__title">Book a lodge</h3>
-        <p class="howit__text">Self-catering lodges on the reserve, booked direct.</p>
+        <h3 class="howit__title">Choose a walk or drive</h3>
+        <p class="howit__text">Dawn, dusk or a game drive, plus any bush breakfast or sundowners.</p>
+      </li>
+      <li class="howit__step">
+        <span class="howit__num" aria-hidden="true">2</span>
+        <h3 class="howit__title">Send your date and group</h3>
+        <p class="howit__text">We confirm your private departure.</p>
+      </li>
+      <li class="howit__step">
+        <span class="howit__num" aria-hidden="true">3</span>
+        <h3 class="howit__title">Stay on the reserve</h3>
+        <p class="howit__text">Self-catering lodges, booked directly with the lodge.</p>
         <ul class="howit__lodges" aria-label="Lodges on the reserve">
           {
             lodges.map((p) => (
@@ -140,16 +151,6 @@ const reasons = [
             ))
           }
         </ul>
-      </li>
-      <li class="howit__step">
-        <span class="howit__num" aria-hidden="true">2</span>
-        <h3 class="howit__title">Add walks and drives</h3>
-        <p class="howit__text">Pick your dates, plus any bush breakfast or sundowners.</p>
-      </li>
-      <li class="howit__step">
-        <span class="howit__num" aria-hidden="true">3</span>
-        <h3 class="howit__title">Meet your guides</h3>
-        <p class="howit__text">Head out at first light or late afternoon.</p>
       </li>
     </ol>
   </Section>
@@ -179,7 +180,7 @@ const reasons = [
         Pick an experience and a date. Questions? WhatsApp us.
       </p>
       <div class="mt-8 flex flex-wrap items-center gap-6">
-        <a href={withBase(bookHref)} class="btn btn-primary">Book a walk</a>
+        <a href={withBase(bookHref)} class="btn btn-primary">Check dates</a>
         <a href={site.contact.whatsappUrl} target="_blank" rel="noopener" class="font-body text-cream underline decoration-ochre underline-offset-4">
           WhatsApp us<span class="sr-only"> (opens in a new tab)</span>
         </a>

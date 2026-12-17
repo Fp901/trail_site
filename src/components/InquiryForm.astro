@@ -1,13 +1,89 @@
 ---
-// InquiryForm (Part 7) — optional "enquire" path. Vanilla-JS island → createInquiry Action.
-// Honeypot + length caps + inline field-level validation + POPIA note + calm success state.
+// InquiryForm: the /book booking request (experience model, CLAUDE.md Part 19; 17 December 2026
+// audit). The guest picks the experience, the time of day where it runs both, the date, the group
+// size and any extras that fit, and sees a running estimate. Then name, email and an optional
+// message. Vanilla JS → createInquiry Action, which re-checks every field and recomputes the
+// estimate (src/lib/booking-request.ts): the browser's total is display only and never sent.
+//
+// Prices reach the script as public data from experiences.ts / hospitality.ts (data attribute),
+// never as literals (verify-surfaces). Honeypot, length caps, inline errors, POPIA note, calm
+// success state, unticked marketing opt-in.
+import {
+  experiences,
+  EXPERIENCE_PRICE_PP,
+  MIN_CHARGE,
+  MIN_CHARGED_PARTICIPANTS,
+  MAX_PARTICIPANTS,
+  MIN_PARTICIPANTS,
+} from '../data/experiences';
+import { hospitality, hospitalityPeriod } from '../data/hospitality';
+import { withBase } from '../data/site';
+
+const config = {
+  pricePp: EXPERIENCE_PRICE_PP,
+  minCharge: MIN_CHARGE,
+  experiences: experiences.map((e) => ({ slug: e.slug, periods: e.periods, extras: e.hospitality })),
+  extras: hospitality.map((h) => ({ slug: h.slug, pricePp: h.pricePp, period: hospitalityPeriod(h.slug) })),
+};
+const sizes = Array.from({ length: MAX_PARTICIPANTS - MIN_PARTICIPANTS + 1 }, (_, i) => i + MIN_PARTICIPANTS);
 ---
 
-<form id="inquiry-form" class="bform" novalidate>
+<form id="inquiry-form" class="bform" novalidate data-config={JSON.stringify(config)}>
+  <div class="bform__grid">
+    <div class="form-field">
+      <label for="iq-experience">Experience</label>
+      <select id="iq-experience" name="experience" required aria-describedby="iq-experience-err">
+        <option value="">Choose an experience</option>
+        {experiences.map((e) => <option value={e.slug}>{e.name}</option>)}
+      </select>
+      <span class="form-error" id="iq-experience-err" aria-live="polite"></span>
+    </div>
+    <div class="form-field" data-period-field hidden>
+      <label for="iq-period">Time of day</label>
+      <select id="iq-period" name="period">
+        <option value="morning">Morning</option>
+        <option value="afternoon">Afternoon</option>
+      </select>
+      <span class="form-error" aria-hidden="true"></span>
+    </div>
+  </div>
+
+  <div class="bform__grid">
+    <div class="form-field">
+      <label for="iq-date">Date</label>
+      <input id="iq-date" name="date" type="date" required aria-describedby="iq-date-err" />
+      <span class="form-error" id="iq-date-err" aria-live="polite"></span>
+    </div>
+    <div class="form-field">
+      <label for="iq-people">People</label>
+      <select id="iq-people" name="participants">
+        {sizes.map((n) => <option value={n} selected={n === 2}>{n}</option>)}
+      </select>
+      {/* Empty, so this field lines up with the date beside it (the grid aligns the last child). */}
+      <span class="form-error" aria-hidden="true"></span>
+    </div>
+  </div>
+
+  <fieldset class="form-field bform__extras" data-extras-field hidden>
+    <legend>Extras (optional, per guest)</legend>
+    {
+      hospitality.map((h) => (
+        <label class="bform__check" data-extra={h.slug}>
+          <input type="checkbox" name="extras" value={h.slug} />
+          <span>{h.name}</span>
+        </label>
+      ))
+    }
+  </fieldset>
+
+  <p class="bform__estimate" data-estimate aria-live="polite" hidden></p>
+  <p class="bform__estimate-note">
+    Private to your group: the price of {MIN_CHARGED_PARTICIPANTS} covers up to {MIN_CHARGED_PARTICIPANTS} guests. We confirm before you pay.
+  </p>
+
   <div class="bform__grid">
     <div class="form-field">
       <label for="iq-name">Your name</label>
-      <span class="form-hint">First and last name</span>
       <input
         id="iq-name"
         name="name"
@@ -21,7 +97,6 @@
     </div>
     <div class="form-field">
       <label for="iq-email">Email</label>
-      <span class="form-hint">We'll reply to this address.</span>
       <input
         id="iq-email"
         name="email"
@@ -35,32 +110,9 @@
     </div>
   </div>
 
-  <div class="bform__grid">
-    <div class="form-field">
-      <label for="iq-group">Group size</label>
-      <span class="form-hint">e.g. 6 guests, or a mix of adults and children</span>
-      <input id="iq-group" name="groupSize" type="text" maxlength="40" />
-    </div>
-    <div class="form-field">
-      <label for="iq-dates">Target dates</label>
-      <span class="form-hint">e.g. April 2027, or flexible</span>
-      <input id="iq-dates" name="targetDates" type="text" maxlength="120" />
-    </div>
-  </div>
-
   <div class="form-field">
-    <label for="iq-message">Message</label>
-    <span class="form-hint">Tell us about your group, your preferred dates, and any questions you have. (At least 20 characters.)</span>
-    <textarea
-      id="iq-message"
-      name="message"
-      rows="4"
-      maxlength="2000"
-      required
-      minlength="20"
-      aria-describedby="iq-message-err"
-    ></textarea>
-    <span class="form-error" id="iq-message-err" aria-live="polite"></span>
+    <label for="iq-message">Message (optional)</label>
+    <textarea id="iq-message" name="message" rows="3" maxlength="2000"></textarea>
   </div>
 
   {/* Marketing consent (POPIA): optional, unticked by default, stored server-side. */}
@@ -79,128 +131,174 @@
     <label>Company<input name="company" tabindex="-1" autocomplete="off" /></label>
   </div>
 
-  <button type="submit" class="btn btn-primary bform__submit">Send enquiry</button>
+  <button type="submit" class="btn btn-primary bform__submit">Send booking request</button>
 
   <p class="bform__status" data-status role="status" aria-live="polite"></p>
 
   <p class="bform__privacy">
-    We use your details only to respond to your enquiry. See our{' '}
-    <a href="/privacy">Privacy Policy</a>.
+    We use your details only to respond to your request. See our{' '}
+    <a href={withBase('/privacy')}>Privacy Policy</a>.
   </p>
 </form>
 
 <script>
   import { actions } from 'astro:actions';
 
+  interface Config {
+    pricePp: number;
+    minCharge: number;
+    experiences: { slug: string; periods: string[]; extras: string[] }[];
+    extras: { slug: string; pricePp: number; period: string | null }[];
+  }
+
+  const rand = (n: number) => 'R' + Math.round(n).toLocaleString('en-US');
+
   function initInquiry() {
     const form = document.getElementById('inquiry-form') as HTMLFormElement | null;
     if (!form || form.dataset.bound === 'true') return;
     form.dataset.bound = 'true';
 
-    const status = form.querySelector<HTMLElement>('[data-status]');
-    const submit = form.querySelector<HTMLButtonElement>('.bform__submit');
+    let config: Config;
+    try {
+      config = JSON.parse(form.dataset.config ?? '');
+    } catch {
+      return;
+    }
+
+    const $ = <T extends Element>(sel: string) => form.querySelector<T>(sel)!;
+    const status = $<HTMLElement>('[data-status]');
+    const submit = $<HTMLButtonElement>('.bform__submit');
+    const expEl = $<HTMLSelectElement>('#iq-experience');
+    const periodField = $<HTMLElement>('[data-period-field]');
+    const periodEl = $<HTMLSelectElement>('#iq-period');
+    const dateEl = $<HTMLInputElement>('#iq-date');
+    const peopleEl = $<HTMLSelectElement>('#iq-people');
+    const extrasField = $<HTMLElement>('[data-extras-field]');
+    const estimate = $<HTMLElement>('[data-estimate]');
+    const nameEl = $<HTMLInputElement>('#iq-name');
+    const emailEl = $<HTMLInputElement>('#iq-email');
+
+    // Earliest date: tomorrow in South Africa (the server checks the same rule).
+    const today = new Date().toLocaleDateString('en-CA', { timeZone: 'Africa/Johannesburg' });
+    const t = new Date(`${today}T12:00:00Z`);
+    t.setUTCDate(t.getUTCDate() + 1);
+    dateEl.min = t.toISOString().slice(0, 10);
 
     const setStatus = (msg: string, kind: 'error' | 'success' = 'error') => {
-      if (!status) return;
       status.textContent = msg;
       status.dataset.kind = kind;
     };
-
-    // ---- Inline validation helpers ----------------------------------------
-    type Rule = (v: string) => string | null;
-
-    function firstErr(val: string, rules: Rule[]): string | null {
-      for (const r of rules) { const e = r(val); if (e) return e; }
-      return null;
-    }
-
-    function markField(wrapper: Element | null, msg: string | null): void {
+    const markField = (el: Element, msg: string | null) => {
+      const wrapper = el.closest('.form-field');
       if (!wrapper) return;
-      const errEl = wrapper.querySelector<HTMLElement>('.form-error');
       wrapper.classList.toggle('has-error', !!msg);
-      if (errEl) errEl.textContent = msg ?? '';
+      const err = wrapper.querySelector<HTMLElement>('.form-error');
+      if (err) err.textContent = msg ?? '';
+    };
+
+    const current = () => config.experiences.find((e) => e.slug === expEl.value);
+    const period = () => {
+      const e = current();
+      if (!e) return null;
+      return e.periods.length === 1 ? e.periods[0] : periodEl.value;
+    };
+
+    // Show only the extras that go with this experience at this time of day; untick the rest.
+    function sync() {
+      const e = current();
+      periodField.hidden = !e || e.periods.length < 2;
+      let anyShown = false;
+      form!.querySelectorAll<HTMLElement>('[data-extra]').forEach((label) => {
+        const x = config.extras.find((h) => h.slug === label.dataset.extra);
+        const ok = !!e && !!x && e.extras.includes(x.slug) && (!x.period || x.period === period());
+        label.hidden = !ok;
+        const box = label.querySelector<HTMLInputElement>('input')!;
+        box.disabled = !ok;
+        if (!ok) box.checked = false;
+        anyShown ||= ok;
+      });
+      extrasField.hidden = !anyShown;
+
+      if (!e) {
+        estimate.hidden = true;
+        return;
+      }
+      const n = Number(peopleEl.value);
+      const base = Math.max(config.minCharge, config.pricePp * n);
+      const extras = [...form!.querySelectorAll<HTMLInputElement>('input[name="extras"]:checked')]
+        .map((b) => config.extras.find((h) => h.slug === b.value)?.pricePp ?? 0)
+        .reduce((a, p) => a + p * n, 0);
+      estimate.hidden = false;
+      estimate.textContent = `Estimated total ${rand(base + extras)} for ${n} ${n === 1 ? 'guest' : 'guests'}, VAT included.`;
     }
 
-    function bindField(
-      input: HTMLInputElement | HTMLTextAreaElement,
-      rules: Rule[],
-    ): void {
-      const wrapper = input.closest('.form-field');
-      input.addEventListener('blur', () => markField(wrapper, firstErr(input.value, rules)));
-      input.addEventListener('input', () => {
-        if (wrapper?.classList.contains('has-error')) {
-          markField(wrapper, firstErr(input.value, rules));
-        }
+    // ?experience=<slug> (from an experience page) preselects it: only a known slug is used.
+    const wanted = new URLSearchParams(window.location.search).get('experience');
+    if (wanted && config.experiences.some((e) => e.slug === wanted)) expEl.value = wanted;
+
+    form.addEventListener('change', sync);
+    sync();
+
+    const checks: Array<[HTMLInputElement | HTMLSelectElement, (v: string) => string | null]> = [
+      [expEl, (v) => (v ? null : 'Please choose an experience.')],
+      [dateEl, (v) => (!v ? 'Please choose a date.' : v < dateEl.min ? 'Please choose a date from tomorrow onwards.' : null)],
+      [nameEl, (v) => (v.trim().length < 2 ? 'Please enter your name.' : null)],
+      [emailEl, (v) => (/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v.trim()) ? null : 'Please enter a valid email address.')],
+    ];
+    for (const [el, rule] of checks) {
+      el.addEventListener('blur', () => markField(el, rule(el.value)));
+      el.addEventListener('input', () => {
+        if (el.closest('.form-field')?.classList.contains('has-error')) markField(el, rule(el.value));
       });
     }
 
-    const nameEl    = form.querySelector<HTMLInputElement>('#iq-name')!;
-    const emailEl   = form.querySelector<HTMLInputElement>('#iq-email')!;
-    const messageEl = form.querySelector<HTMLTextAreaElement>('#iq-message')!;
-
-    const nameRules: Rule[] = [
-      v => !v.trim()              ? 'Please enter your name.'                    : null,
-      v => v.trim().length < 2    ? 'Name must be at least 2 characters.'        : null,
-    ];
-    const emailRules: Rule[] = [
-      v => !v.trim()              ? 'Please enter your email address.'            : null,
-      v => !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v.trim())
-                                  ? "That doesn't look like a valid email address." : null,
-    ];
-    const messageRules: Rule[] = [
-      v => !v.trim()              ? 'Please include a message so we can help you.' : null,
-      v => v.trim().length < 20   ? 'Message must be at least 20 characters.'     : null,
-    ];
-
-    bindField(nameEl,    nameRules);
-    bindField(emailEl,   emailRules);
-    bindField(messageEl, messageRules);
-
-    // ---- Submit -----------------------------------------------------------
-    form.addEventListener('submit', async (e) => {
-      e.preventDefault();
+    form.addEventListener('submit', async (ev) => {
+      ev.preventDefault();
       setStatus('', 'success');
 
-      // Validate all required fields; focus first error.
-      const checks: Array<[HTMLInputElement | HTMLTextAreaElement, Rule[]]> = [
-        [nameEl, nameRules],
-        [emailEl, emailRules],
-        [messageEl, messageRules],
-      ];
       let firstBad: HTMLElement | null = null;
-      for (const [el, rules] of checks) {
-        const err = firstErr(el.value, rules);
-        markField(el.closest('.form-field'), err);
+      for (const [el, rule] of checks) {
+        const err = rule(el.value);
+        markField(el, err);
         if (err && !firstBad) firstBad = el;
       }
-      if (firstBad) { firstBad.focus(); return; }
+      if (firstBad) {
+        firstBad.focus();
+        return;
+      }
 
       const fd = new FormData(form);
       const payload = {
-        name:        String(fd.get('name')        ?? ''),
-        email:       String(fd.get('email')       ?? ''),
-        groupSize:   (fd.get('groupSize')  as string) || undefined,
-        targetDates: (fd.get('targetDates') as string) || undefined,
-        message:     String(fd.get('message')     ?? ''),
+        experience: expEl.value,
+        period: period() ?? undefined,
+        date: dateEl.value,
+        participants: Number(peopleEl.value),
+        extras: fd.getAll('extras').map(String),
+        name: String(fd.get('name') ?? ''),
+        email: String(fd.get('email') ?? ''),
+        message: String(fd.get('message') ?? ''),
         marketingOptIn: fd.get('marketingOptIn') === 'on',
-        company:     (fd.get('company')    as string) || undefined,
+        company: (fd.get('company') as string) || undefined,
       };
 
-      if (submit) submit.disabled = true;
-      const { data, error } = await actions.createInquiry(payload);
-
-      if (error) {
-        setStatus(error.message || 'Something went wrong. Please email us directly.');
-        if (submit) submit.disabled = false;
-        return;
-      }
-      if (data?.ok) {
-        form.reset();
-        setStatus("Thank you. Your enquiry is on its way and we'll be in touch soon.", 'success');
-        if (submit) submit.disabled = false;
+      submit.disabled = true;
+      try {
+        const { data, error } = await actions.createInquiry(payload);
+        if (error) {
+          setStatus(error.message || 'Something went wrong. Please WhatsApp or email us.');
+        } else if (data?.ok) {
+          form.reset();
+          sync();
+          setStatus("Thank you. Your request is on its way, and we'll confirm your date soon.", 'success');
+        }
+      } catch {
+        setStatus('We could not send that just now. Please WhatsApp or email us.');
+      } finally {
+        submit.disabled = false;
       }
     });
   }
 
   initInquiry();
+  document.addEventListener('astro:page-load', initInquiry);
 </script>
