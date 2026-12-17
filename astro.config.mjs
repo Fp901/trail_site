@@ -92,7 +92,12 @@ export default defineConfig({
   // `export const prerender = false`. SSR needs a server adapter (Part 2).
   // Adapter = Vercel (swap to @astrojs/netlify in one line if preferred). Omitted for static.
   // maxDuration: the owner's Post button waits on Meta while a carousel is processed (up to ~30s).
-  ...(isStatic ? {} : { adapter: vercel({ maxDuration: 60, excludeFiles: muslSharp }) }),
+  // TEMPORARY (coming-soon holding page, December 2026): every page renders on demand so
+  // src/middleware.ts can answer 503 in front of it. Remove `output: 'server'` with the middleware
+  // at relaunch.
+  ...(isStatic
+    ? {}
+    : { output: 'server', adapter: vercel({ maxDuration: 60, excludeFiles: muslSharp }) }),
 
   // Inline the site stylesheet into each page instead of a separate render-blocking request
   // (PageSpeed: "Render-blocking requests", ~300ms on the 25 KB Section.css). The native CSP hashes
