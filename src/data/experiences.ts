@@ -52,11 +52,8 @@ export const experiences: Experience[] = [
     name: 'The Dawn Wander',
     kind: 'walk',
     periods: ['morning'],
-    summary: 'A guided walk through RoiSan at first light, when the bush is coolest and most alive.',
-    description: [
-      'Set out on foot as the light comes up over the Waterberg, with two qualified trail guides leading the way.',
-      'Walking lets you read the bush closely: tracks in the sand, birdsong, the smaller life a vehicle passes by.',
-    ],
+    summary: 'A guided bush walk at first light, when the bush is cool and most active.',
+    description: ['Fresh tracks, birdsong and Big Five country on foot, with two trail guides and your group only.'],
     hospitality: ['bush-breakfast'],
     accent: 'day2', // ochre
     minAge: null,
@@ -68,11 +65,8 @@ export const experiences: Experience[] = [
     name: 'The Dusk Wander',
     kind: 'walk',
     periods: ['afternoon'],
-    summary: 'A guided afternoon walk that ends as the sun goes down over the reserve.',
-    description: [
-      'Walk out in the late afternoon with two qualified trail guides, as the heat eases and the animals begin to move.',
-      'The walk finishes before sunset, ready for sundowners or a Bush Braai if you add one.',
-    ],
+    summary: 'A guided afternoon bush walk that ends before sunset.',
+    description: ['Walk as the heat eases and the game starts to move. End with sundowners or a Bush Braai.'],
     hospitality: ['sundowners', 'bush-braai'],
     accent: 'day4', // terracotta
     minAge: null,
@@ -84,11 +78,8 @@ export const experiences: Experience[] = [
     name: 'Guided Game Drive',
     kind: 'drive',
     periods: ['morning', 'afternoon'],
-    summary: 'A guided drive across RoiSan in an open vehicle, morning or afternoon.',
-    description: [
-      'Cover more ground across the reserve in an open safari vehicle with a qualified guide.',
-      'Afternoon drives end in time for sundowners or a Bush Braai if you add one.',
-    ],
+    summary: 'A guided game drive in an open safari vehicle, morning or afternoon.',
+    description: ['Cover more of the reserve in search of the Big Five. Afternoon drives can end with sundowners or a Bush Braai.'],
     // Breakfast after a MORNING drive is OPEN 15; the spec lists the Dawn Wander only.
     hospitality: ['sundowners', 'bush-braai'],
     accent: 'day3', // green

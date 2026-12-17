@@ -50,12 +50,11 @@ const examples = [2, 3, MIN_CHARGED_PARTICIPANTS, 6, MAX_PARTICIPANTS];
         Experiences · RoiSan Reserve
       </p>
       <h1 id="xp-heading" class="mt-4 font-display text-4xl text-earth sm:text-5xl md:text-6xl">
-        Walk the reserve, or drive it
+        Guided walks and game drives
       </h1>
       <p class="mt-6 font-body text-lg leading-relaxed text-charcoal sm:text-xl">
-        Every experience is a private departure for your group alone, led by qualified guides who
-        know RoiSan closely. Walk out at first light or in the late afternoon, or cover more ground
-        on a game drive. Add a bush breakfast, sundowners or a Bush Braai if you like.
+        Private walking safaris and game drives in RoiSan Reserve, Waterberg. Your group only,
+        with optional bush breakfast or sundowners.
       </p>
     </div>
   </PageHero>
@@ -79,9 +78,8 @@ const examples = [2, 3, MIN_CHARGED_PARTICIPANTS, 6, MAX_PARTICIPANTS];
         How much does an experience cost?
       </h2>
       <p class="mt-5 font-body text-base leading-relaxed text-charcoal">
-        Each experience costs {formatRand(EXPERIENCE_PRICE_PP)} per person, VAT included. It is a
-        private departure for your group only, so the smallest charge is the price of {MIN_CHARGED_PARTICIPANTS} people, {formatRand(MIN_CHARGE)}.
-        Up to {MAX_PARTICIPANTS} people can join one departure. You pay in full when you book.
+        {formatRand(EXPERIENCE_PRICE_PP)} per person, VAT included. Private departures for up to {MAX_PARTICIPANTS} people,
+        minimum {formatRand(MIN_CHARGE)} (the price of {MIN_CHARGED_PARTICIPANTS}). Paid in full at booking.
       </p>
       <table class="xp-table">
         <caption>What a departure costs, by group size</caption>
@@ -101,8 +99,7 @@ const examples = [2, 3, MIN_CHARGED_PARTICIPANTS, 6, MAX_PARTICIPANTS];
         </tbody>
       </table>
       <p class="mt-5 font-body text-sm leading-relaxed text-charcoal/80">
-        A larger group books two departures. Accommodation is not included: you stay at one of the
-        reserve's lodges and book it with the lodge.{' '}
+        Larger groups book two departures. Accommodation is booked with the lodges.{' '}
         <a href={withBase('/accommodation')} class="underline decoration-ochre underline-offset-4">See where to stay</a>.
       </p>
     </div>
@@ -117,8 +114,7 @@ const examples = [2, 3, MIN_CHARGED_PARTICIPANTS, 6, MAX_PARTICIPANTS];
         Bush hospitality
       </h2>
       <p class="mt-5 font-body text-base leading-relaxed text-charcoal">
-        Round off your outing in the bush. Each extra is added to an experience and charged for
-        everyone on it.
+        Added to an experience, charged per guest.
       </p>
     </div>
     <ul class="hosp-cards">
@@ -132,8 +128,7 @@ const examples = [2, 3, MIN_CHARGED_PARTICIPANTS, 6, MAX_PARTICIPANTS];
         Ready to head out?
       </h2>
       <p class="mt-5 max-w-2xl font-body leading-relaxed text-cream/85">
-        Every walk is led by two qualified, armed trail guides under the Two-Man Rule. Choose a
-        date and an experience, and add any extras.
+        Choose a date, an experience and any extras.
       </p>
       <div class="mt-8 flex flex-wrap gap-4">
         <a href={withBase(bookHref)} class="btn btn-primary">Book Now</a>

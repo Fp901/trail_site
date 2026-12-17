@@ -29,15 +29,15 @@ const jsonLd = [
 const landscapes = [
   {
     name: 'Mountain bushveld',
-    text: 'The Groenkop and Elandsberg mountains rise over the reserve, with rocky slopes, open ridges and long views to the Marakele range.',
+    text: 'The rocky slopes and ridges of Groenkop and Elandsberg, with views to Marakele.',
   },
   {
     name: 'Kloofs and ravines',
-    text: 'Deep, shaded kloofs cut through the mountains, cool in the heat of the day and full of birdlife.',
+    text: 'Shaded kloofs, cool at midday and rich in birdlife.',
   },
   {
     name: 'Plains and wetlands',
-    text: 'Below the mountains the land opens into grass plains along the Sand River, with wetlands where game gathers to drink.',
+    text: 'Grass plains along the Sand River, and wetlands where game comes to drink.',
   },
 ];
 ---
@@ -56,9 +56,8 @@ const landscapes = [
         RoiSan Reserve
       </h1>
       <p class="mt-6 font-body text-lg leading-relaxed text-charcoal sm:text-xl">
-        RoiSan is around {site.terrainHa.toLocaleString('en-US')} hectares of private, malaria-free
-        Big Five wilderness near Rooiberg in the Waterberg. Rooiberg Wander is how you experience
-        it: on foot with two trail guides, or on a guided game drive.
+        {site.terrainHa.toLocaleString('en-US')} hectares of private, malaria-free Big Five wilderness
+        in the Waterberg, Limpopo. Explore it on a guided bush walk or game drive.
       </p>
     </div>
   </PageHero>
@@ -70,8 +69,8 @@ const landscapes = [
         Where is RoiSan Reserve?
       </h2>
       <p class="mt-5 font-body text-base leading-relaxed text-charcoal">
-        RoiSan lies near the village of Rooiberg in the Waterberg, Limpopo, about 2.5 hours by road
-        from OR Tambo International Airport. It is 100% malaria-free, so you can visit in any season.
+        Near Rooiberg in the Waterberg, Limpopo, 2.5 hours by road from Johannesburg and OR Tambo.
+        Malaria-free all year.
       </p>
       {/* PLACEHOLDER (plan §6.2, open): a static regional map (SVG or optimised image, no live map)
           once its accuracy is approved. */}
@@ -122,8 +121,8 @@ const landscapes = [
         What animals live on the reserve?
       </h2>
       <p class="mt-5 font-body text-base leading-relaxed text-charcoal/85">
-        More than {wildlifeCounts.mammals} mammal species and over {wildlifeCounts.birds} recorded
-        birds, from lion, leopard, elephant and buffalo to a wide spread of plains game.
+        More than {wildlifeCounts.mammals} mammal and {wildlifeCounts.birds} bird species, including
+        lion, leopard, elephant, buffalo and plains game.
       </p>
     </div>
 
@@ -147,16 +146,14 @@ const landscapes = [
       <article class="wildlife-card">
         <h3 class="wildlife-card__title">Birding highlights</h3>
         <p class="wildlife-card__blurb">
-          More than {wildlifeCounts.birds} bird species have been recorded on the reserve. A few of
-          the showy, sought-after ones:
+          A few highlights from more than {wildlifeCounts.birds} species:
         </p>
         <ul class="wildlife-card__list wildlife-card__list--wide">
           {birdingHighlights.map((b) => <li>{b}</li>)}
         </ul>
       </article>
       <p class="mt-5 font-body text-base italic text-charcoal/75">
-        Full bird, mammal and tree species lists are available on request. Sightings are wild and
-        never guaranteed.
+        Species lists on request. Sightings are never guaranteed.
       </p>
     </div>
   </Section>
@@ -168,14 +165,13 @@ const landscapes = [
         Who looks after the reserve?
       </h2>
       <p class="mt-5 font-body text-base leading-relaxed text-charcoal">
-        RoiSan Reserve manages the land, with anti-poaching work, fence maintenance and wildlife
-        monitoring across the reserve.
+        RoiSan Reserve: anti-poaching, fence maintenance and wildlife monitoring.
       </p>
       {/* PLACEHOLDER (plan §6.2, open): the fuller conservation story, once the reserve approves it. */}
     </div>
 
     <div class="mt-10 max-w-3xl">
-      <div class="logblock logblock--safety">
+      <div class="logblock">
         <p class="logblock__kicker">Safety</p>
         <h2 class="logblock__title">{safety.title}</h2>
         <p class="logblock__body">{safety.body}</p>
@@ -189,7 +185,7 @@ const landscapes = [
         See it for yourself
       </h2>
       <p class="mt-5 max-w-2xl font-body leading-relaxed text-cream/85">
-        Walk out at dawn or dusk with two trail guides, or take a guided game drive.
+        Guided bush walks at dawn and dusk, and game drives.
       </p>
       <div class="mt-8 flex flex-wrap gap-4">
         <a href={withBase('/experiences')} class="btn btn-primary">See the experiences</a>

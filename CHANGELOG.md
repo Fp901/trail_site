@@ -10,6 +10,15 @@ marked done. Dates are the working dates.
 
 ---
 
+## 2026-12-17: Copy pass, short and keyword-led
+
+- Safety toned down: "Two trail guides on every walk", FGASA-qualified, under the Two-Man Rule, in the light card style (the dark safety block is gone). "Armed" now appears once, in the safety FAQ, because walkers search for it.
+- Every page's copy cut to the keywords walkers search for: walking safari, guided bush walk, game drive, open safari vehicle, Big Five on foot, malaria-free, Waterberg, Limpopo, 2.5 hours from Johannesburg, bush breakfast, sundowners.
+- Home: "A walking safari in the Waterberg"; "Guided walks and game drives"; "Plan your visit in three steps", each reason and step one short line.
+- Experience pages: one-sentence descriptions; "What time does it start?"; "Optional extras".
+- FAQs, Discover RoiSan, Where to Stay, Itineraries, Plan Your Visit and Book: one or two short sentences each. Client-supplied transfer and season copy left as written.
+
+
 ## 2026-12-17: Design pass on the experience site (clarity and clutter)
 
 - Home cut from seven sections to five: hero, why walk, experiences, how it works, the call to book. The trust strip is merged into the stats bar.

@@ -24,7 +24,7 @@ export const site = {
   // The home hero's promise (owner-approved audit, 17 December 2026): what you do, where, the
   // safety and privacy that set it apart, and how far it is. Malaria-free lives in the stats band.
   heroPromise:
-    'Private guided bush walks at dawn and dusk in a malaria-free Waterberg reserve, led by two armed trail guides. 2.5 hours from Johannesburg.',
+    'Private guided bush walks and game drives in a malaria-free Big\u00A0Five reserve. 2.5 hours from Johannesburg.',
 
   // Enquiries / bookings email.
   notifyEmail: 'hanlie@rooibergwander.co.za',
@@ -67,7 +67,7 @@ export const site = {
 
   // Sitewide SEO fallback description (pages pass their own per Part 8.8).
   defaultDescription:
-    'Guided bush walks at dawn and dusk and guided game drives in RoiSan Reserve, 15,000 ha of private, malaria-free Big Five wilderness near Rooiberg in the Waterberg, Limpopo, 2.5 hours from OR Tambo.',
+    'Guided walking safaris and game drives in RoiSan, a private, malaria-free Big Five reserve in the Waterberg, Limpopo. 2.5 hours from Johannesburg.',
 
   // Social-card fallback.
   ogImage: '/images/og-default.jpg',
@@ -76,8 +76,8 @@ export const site = {
 // Stats bar: four items (Part 19).
 // One band of four facts under the hero (the separate trust strip was merged in, 17 Dec 2026).
 export const stats = [
-  { value: '2', label: 'Armed guides on every walk' },
-  { value: '8', label: 'Guests at most, your group only' },
+  { value: '2', label: 'Trail guides on every walk' },
+  { value: '8', label: 'Guests max, your group only' },
   { value: '100%', label: 'Malaria-free' },
   { value: '2.5 h', label: 'From OR Tambo' },
 ] as const;

@@ -143,7 +143,7 @@ const jsonLd = [
       <div class="xp-layout__main">
         {
           e.kind === 'walk' && (
-            <div class="logblock logblock--safety">
+            <div class="logblock">
               <p class="logblock__kicker">Safety</p>
               <h2 class="logblock__title">{safety.title}</h2>
               <p class="logblock__body">{safety.body}</p>
@@ -152,11 +152,9 @@ const jsonLd = [
         }
 
         <h2 class="mt-12 font-display text-2xl text-earth sm:text-3xl">
-          When does it run through the year?
+          What time does it start?
         </h2>
-        <p class="mt-3 font-body text-base leading-relaxed text-charcoal/85">
-          Times follow the daylight: {e.kind === 'walk' ? 'walks start after first light and finish before sunset.' : 'drives run in the cooler hours and finish before dark.'}
-        </p>
+        <p class="mt-3 font-body text-base leading-relaxed text-charcoal/85">Times follow the daylight.</p>
         <table class="xp-table">
           <caption class="sr-only">{e.name} times through the year</caption>
           <thead>
@@ -198,7 +196,7 @@ const jsonLd = [
         {
           addOns.length > 0 && (
             <>
-              <h2 class="mt-12 font-display text-2xl text-earth sm:text-3xl">Add bush hospitality</h2>
+              <h2 class="mt-12 font-display text-2xl text-earth sm:text-3xl">Optional extras</h2>
               <ul class="hosp-cards hosp-cards--inline">
                 {addOns.map((h) => <li><HospitalityCard item={h} /></li>)}
               </ul>

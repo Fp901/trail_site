@@ -1,7 +1,7 @@
 ---
 // Home (/): experience model, CLAUDE.md Part 19; plan §6.1. Reworked after the 17 December 2026
-// design audit: the hero states the promise (walking among the Big Five, two armed guides, your
-// group only), each fact is said once, and five sections replace seven:
+// design audit: the hero states the promise (walking among the Big Five, your group only, near
+// Johannesburg), each fact is said once, and five sections replace seven:
 //   hero + stats → why walk → experiences (walks large, the drive smaller) → how it works → book.
 // Bush hospitality and itineraries live on their own pages. Prices render from data only.
 import { Image } from 'astro:assets';
@@ -37,16 +37,16 @@ const lodges = publishedPartners();
 
 const reasons = [
   {
-    title: 'The bush comes closer',
-    text: 'On foot you notice what a vehicle drives past: fresh tracks in the sand, birdsong, the smell of the veld and the smaller life underfoot.',
+    title: 'Big Five on foot',
+    text: 'Tracks, birdsong and the small things a vehicle drives past.',
   },
   {
-    title: 'Two armed guides, always',
-    text: 'Every walk is led by two qualified, armed trail guides under the Two-Man Rule. They read the terrain and the animals and set the pace.',
+    title: 'Two trail guides',
+    text: 'FGASA-qualified guides on every walk, under the Two-Man Rule.',
   },
   {
     title: 'Your group only',
-    text: 'No strangers in the line. Each walk is a private departure for your own group of up to 8.',
+    text: 'Private departures for up to 8 guests.',
   },
 ];
 ---
@@ -71,11 +71,11 @@ const reasons = [
       <div class="why__copy">
         <p class="font-body text-2xs font-semibold uppercase tracking-[0.14em] text-green">Why walk</p>
         <h2 id="why-heading" class="mt-4 font-display text-3xl text-earth sm:text-4xl md:text-5xl">
-          A safari at walking pace
+          A walking safari in the Waterberg
         </h2>
         <p class="mt-6 font-body text-lg leading-relaxed text-charcoal">
-          RoiSan Reserve is {site.terrainHa.toLocaleString('en-US')} hectares of private Big Five
-          wilderness near Rooiberg, home to {wildlifeCounts.mammals} mammal and {wildlifeCounts.birds} bird species.
+          RoiSan Reserve: {site.terrainHa.toLocaleString('en-US')} hectares of private Big Five bushveld,{' '}
+          {wildlifeCounts.mammals} mammal and {wildlifeCounts.birds} bird species.
         </p>
         <ol class="why__list">
           {
@@ -99,7 +99,7 @@ const reasons = [
     <div class="max-w-3xl">
       <p class="font-body text-2xs font-semibold uppercase tracking-[0.14em] text-green">Experiences</p>
       <h2 id="xp-heading" class="mt-4 font-display text-3xl text-earth sm:text-4xl">
-        Walk at dawn or dusk
+        Guided walks and game drives
       </h2>
     </div>
     <ul class="xp-cards xp-cards--walks">
@@ -109,7 +109,7 @@ const reasons = [
       {drives.map((e) => <li><ExperienceCard experience={e} wide /></li>)}
     </ul>
     <p class="mt-8 font-body text-base text-charcoal/85">
-      <a href={withBase('/experiences')} class="info-link">How pricing works, and the bush breakfast, sundowners and Bush Braai <span aria-hidden="true">&rarr;</span></a>
+      <a href={withBase('/experiences')} class="info-link">Prices, bush breakfast and sundowners <span aria-hidden="true">&rarr;</span></a>
     </p>
   </Section>
 
@@ -118,16 +118,14 @@ const reasons = [
     <div class="max-w-3xl">
       <p class="font-body text-2xs font-semibold uppercase tracking-[0.14em] text-green">How it works</p>
       <h2 id="how-heading" class="mt-4 font-display text-3xl text-earth sm:text-4xl">
-        Three steps to the trail
+        Plan your visit in three steps
       </h2>
     </div>
     <ol class="howit howit--three">
       <li class="howit__step">
         <span class="howit__num" aria-hidden="true">1</span>
-        <h3 class="howit__title">Book a lodge on the reserve</h3>
-        <p class="howit__text">
-          Choose one of the reserve's self-catering lodges and book it directly with the lodge.
-        </p>
+        <h3 class="howit__title">Book a lodge</h3>
+        <p class="howit__text">Self-catering lodges on the reserve, booked direct.</p>
         <ul class="howit__lodges" aria-label="Lodges on the reserve">
           {
             lodges.map((p) => (
@@ -145,17 +143,13 @@ const reasons = [
       </li>
       <li class="howit__step">
         <span class="howit__num" aria-hidden="true">2</span>
-        <h3 class="howit__title">Add your walks and drives</h3>
-        <p class="howit__text">
-          Pick your experiences for the days you are here, and any bush breakfast or sundowners.
-        </p>
+        <h3 class="howit__title">Add walks and drives</h3>
+        <p class="howit__text">Pick your dates, plus any bush breakfast or sundowners.</p>
       </li>
       <li class="howit__step">
         <span class="howit__num" aria-hidden="true">3</span>
         <h3 class="howit__title">Meet your guides</h3>
-        <p class="howit__text">
-          Your two trail guides meet you at first light or in the late afternoon, and you head out on foot.
-        </p>
+        <p class="howit__text">Head out at first light or late afternoon.</p>
       </li>
     </ol>
   </Section>
@@ -182,7 +176,7 @@ const reasons = [
     <div class="max-w-3xl">
       <h2 id="cta-heading" class="font-display text-3xl text-cream sm:text-4xl">Ready to walk?</h2>
       <p class="mt-5 max-w-2xl font-body leading-relaxed text-cream/85">
-        Choose your experience and date. Questions first? Message us and we will help you plan.
+        Pick an experience and a date. Questions? WhatsApp us.
       </p>
       <div class="mt-8 flex flex-wrap items-center gap-6">
         <a href={withBase(bookHref)} class="btn btn-primary">Book a walk</a>
