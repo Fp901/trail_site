@@ -10,6 +10,12 @@ marked done. Dates are the working dates.
 
 ---
 
+## 2026-12-17: Game drives for all ages; FAQs on each experience
+
+- **Ages (owner decision):** walks stay 16 and over; game drives take all ages, with under-16s accompanied by a parent or guardian. `Experience.minAge` is `null` for the drive. The booking form hides the age tick for a drive, and `buildBookingRequest` only requires it for a walk. The policy clause, the Plan Your Visit FAQ and `llms.txt` say the same. The refund window stays at 45 days.
+- **Experience FAQs:** each experience page ends with 5 or 6 short questions (cost, start times, safety and fitness or children and the vehicle, what to bring, the extras), with FAQPage JSON-LD. Built from the data in `src/data/experience-faqs.ts`, so no price or time is typed in.
+
+
 ## 2026-12-17: Discover RoiSan and Experiences redesign
 
 - **Discover RoiSan:** "Where is RoiSan Reserve?" sits beside an earth panel of five facts (size, drive time, malaria-free, mammal and bird counts), with links to the gate on Google Maps and to Plan Your Visit. The land types become three photo cards (new `roisan-wetland.jpg`, the hide view without its black frame). The wildlife list is now a sticky giraffe photo beside plain grouped lists, with no more chip boxes. Conservation and safety sit side by side. The unfinished map placeholder is gone.

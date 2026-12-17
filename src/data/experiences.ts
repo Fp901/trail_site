@@ -25,9 +25,10 @@ export const MIN_CHARGE = EXPERIENCE_PRICE_PP * MIN_CHARGED_PARTICIPANTS; // R3,
 export const MAX_PARTICIPANTS = 8; // per departure: 2 guides : 8 walkers; 8 seats on a drive
 export const MIN_PARTICIPANTS = 1; // a single guest may book, paying the minimum charge
 
-// Who can take part (owner, 17 December 2026: as on the previous site). Every guest must be at
-// least this old on the day; the booking form asks the guest to confirm it, and the server refuses
-// a request without that confirmation.
+// Who can take part (owner, 17 December 2026: as on the previous site). On a WALK every guest must
+// be at least this old on the day; the booking form asks the guest to confirm it, and the server
+// refuses a walk request without that confirmation. Game drives take all ages (owner, 17 December
+// 2026), with anyone under this age accompanied by a parent or guardian.
 export const EXPERIENCE_MIN_AGE = 16;
 const WALK_FITNESS = 'Moderate to challenging, over rocky kloofs and uneven bushveld. A good level of fitness is needed.';
 
@@ -48,7 +49,7 @@ export interface Experience {
   description: string[]; // product page paragraphs
   hospitality: HospitalitySlug[]; // add-ons that fit after it (server-checked)
   accent: 'day2' | 'day3' | 'day4'; // reuses the original per-day accent tokens
-  minAge: number;
+  minAge: number | null; // null: all ages, under-16s with a parent or guardian
   fitness: string;
   childPricing: string | null; // OPEN 7
 }
@@ -93,11 +94,16 @@ export const experiences: Experience[] = [
     bestFor: 'Covering more ground, and guests who prefer not to walk.',
     hospitality: ['sundowners', 'bush-braai'],
     accent: 'day3', // green
-    minAge: EXPERIENCE_MIN_AGE,
+    minAge: null,
     fitness: 'Easy: you stay seated in the vehicle.',
     childPricing: null,
   },
 ];
+
+// "16 and over", or "All ages" for a drive. One wording everywhere.
+export function agesLabel(e: Experience): string {
+  return e.minAge === null ? `All ages; under ${EXPERIENCE_MIN_AGE}s with a parent or guardian` : `${e.minAge} and over`;
+}
 
 export function experienceBySlug(slug: string): Experience | undefined {
   return experiences.find((e) => e.slug === slug);

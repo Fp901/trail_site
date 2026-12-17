@@ -11,6 +11,8 @@ import { Image } from 'astro:assets';
 import Layout from '../../layouts/Layout.astro';
 import Section from '../../components/Section.astro';
 import HospitalityCard from '../../components/HospitalityCard.astro';
+import FaqAccordion from '../../components/FaqAccordion.astro';
+import { experienceFaqs, faqAnswerPlain } from '../../data/experience-faqs';
 import { bookHref, site, withBase } from '../../data/site';
 import {
   experiences,
@@ -21,6 +23,7 @@ import {
   MAX_PARTICIPANTS,
   formatRand,
   modeLabel,
+  agesLabel,
   type Experience,
   type Period,
 } from '../../data/experiences';
@@ -28,7 +31,7 @@ import { experienceMedia } from '../../data/experience-media';
 import { hospitalityBySlug } from '../../data/hospitality';
 import { seasons, seasonFor, minutesBetween, durationLabel, type Season } from '../../data/timetable';
 import { safety, whatToBring } from '../../data/visit';
-import { webPageSchema, breadcrumbSchema, experienceTripSchema } from '../../data/schema';
+import { webPageSchema, breadcrumbSchema, experienceTripSchema, faqPageSchema } from '../../data/schema';
 
 export function getStaticPaths() {
   return experiences.map((e) => ({ params: { slug: e.slug } }));
@@ -61,6 +64,7 @@ const title = `${e.name}${e.kind === 'walk' ? ': Guided Bush Walk' : ''} in the 
 const description = `${e.summary} ${formatRand(EXPERIENCE_PRICE_PP)} per person, a private departure for your group in RoiSan Reserve, Waterberg.`;
 const minChargeText = `Private departure for one group of up to ${MAX_PARTICIPANTS}; the minimum charge is the price of ${MIN_CHARGED_PARTICIPANTS} people, ${formatRand(MIN_CHARGE)}.`;
 
+const faqs = experienceFaqs(e);
 const path = `/experiences/${e.slug}`;
 const jsonLd = [
   webPageSchema({ path, name: title, description }),
@@ -77,6 +81,7 @@ const jsonLd = [
     pricePp: EXPERIENCE_PRICE_PP,
     minChargeText,
   }),
+  faqPageSchema(faqs.map((f) => ({ q: f.q, a: faqAnswerPlain(f) }))),
 ];
 ---
 
@@ -133,7 +138,7 @@ const jsonLd = [
           </div>
           <div>
             <dt>Ages</dt>
-            <dd>{e.minAge} and over</dd>
+            <dd>{agesLabel(e)}</dd>
           </div>
           {
             e.periods.map((p) => {
@@ -192,7 +197,7 @@ const jsonLd = [
         </table>
 
         <h2 class="mt-12 font-display text-2xl text-earth sm:text-3xl">Who can take part?</h2>
-        <p class="mt-3 font-body text-base leading-relaxed text-charcoal">Ages {e.minAge} and over. {e.fitness}</p>
+        <p class="mt-3 font-body text-base leading-relaxed text-charcoal">{agesLabel(e)}. {e.fitness}</p>
 
         <h2 class="mt-12 font-display text-2xl text-earth sm:text-3xl">What to bring</h2>
         <ul class="mt-5 grid gap-x-8 gap-y-3 sm:grid-cols-2">
@@ -209,6 +214,11 @@ const jsonLd = [
             </>
           )
         }
+
+        <h2 class="mt-12 font-display text-2xl text-earth sm:text-3xl">Questions about the {e.name.replace(/^The /, '')}</h2>
+        <div class="mt-5">
+          <FaqAccordion items={faqs} />
+        </div>
       </div>
     </div>
   </Section>

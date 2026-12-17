@@ -20,7 +20,7 @@ export interface BookingRequestInput {
   date: string; // YYYY-MM-DD
   participants: number;
   extras?: string[];
-  ageConfirmed?: boolean; // every guest is at least EXPERIENCE_MIN_AGE on the day
+  ageConfirmed?: boolean; // walks: every guest is at least EXPERIENCE_MIN_AGE on the day
 }
 
 export type BookingRequestResult =
@@ -46,8 +46,9 @@ export function buildBookingRequest(input: BookingRequestInput, todayIso: string
     return { ok: false, message: 'Please choose how many people are coming.' };
   }
   const n = input.participants;
-  if (input.ageConfirmed !== true) {
-    return { ok: false, message: `Please confirm everyone will be ${EXPERIENCE_MIN_AGE} or older on the day.` };
+  // Walks have a minimum age; game drives take all ages (minAge null).
+  if (e.minAge !== null && input.ageConfirmed !== true) {
+    return { ok: false, message: `Please confirm everyone will be ${e.minAge} or older on the day.` };
   }
 
   const extras = [...new Set(input.extras ?? [])];
@@ -65,7 +66,10 @@ export function buildBookingRequest(input: BookingRequestInput, todayIso: string
   const extrasText = items.length ? items.map((h) => h.name).join(', ') : 'none';
   const summary =
     `Booking request: ${e.name}, ${period}, ${input.date}, ${n} ${n === 1 ? 'person' : 'people'}. ` +
-    `Extras: ${extrasText}. Estimate: ${formatRand(totalRand)}, VAT included. All guests ${EXPERIENCE_MIN_AGE} or older: confirmed.`;
+    `Extras: ${extrasText}. Estimate: ${formatRand(totalRand)}, VAT included. ` +
+    (e.minAge !== null
+      ? `All guests ${e.minAge} or older: confirmed.`
+      : `All ages; any guest under ${EXPERIENCE_MIN_AGE} comes with a parent or guardian.`);
 
   return { ok: true, summary, date: input.date, groupSize: String(n), totalRand };
 }

@@ -116,6 +116,7 @@ for (const it of itineraries) {
   eq('request: 9 people refused', ok({ experience: 'dawn-wander', date: '2027-03-02', participants: 9 }).ok, false);
   eq('request: unknown experience refused', ok({ experience: 'night-drive', date: '2027-03-02', participants: 2 }).ok, false);
   eq('request: refused without the age confirmation', buildBookingRequest({ experience: 'dawn-wander', date: '2027-03-02', participants: 2 }, today).ok, false);
+  eq('request: a game drive needs no age confirmation (all ages)', buildBookingRequest({ experience: 'game-drive', period: 'morning', date: '2027-03-02', participants: 3 }, today).ok, true);
   eq('request: a malformed date refused', ok({ experience: 'dawn-wander', date: '2027-13-45', participants: 2 }).ok, false);
 }
 

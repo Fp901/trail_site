@@ -85,7 +85,7 @@ export const visitFaqs: Faq[] = [
   {
     id: 'minimum-age',
     q: 'Is there a minimum age?',
-    a: `Yes. Every guest must be ${EXPERIENCE_MIN_AGE} or older on the day, on walks and drives.`,
+    a: `On walks, yes: every guest must be ${EXPERIENCE_MIN_AGE} or older on the day. Game drives take all ages, with anyone under ${EXPERIENCE_MIN_AGE} accompanied by a parent or guardian.`,
   },
   {
     id: 'fitness',

@@ -37,7 +37,7 @@ export const policyClauses: { heading: string; body: string }[] = [
   },
   {
     heading: 'Minimum age',
-    body: `Every guest must be ${EXPERIENCE_MIN_AGE} or older on the day. A guest under ${EXPERIENCE_MIN_AGE} cannot take part, and no refund is given for that place.`,
+    body: `On a walk, every guest must be ${EXPERIENCE_MIN_AGE} or older on the day. A guest under ${EXPERIENCE_MIN_AGE} cannot walk, and no refund is given for that place. Game drives take all ages, with anyone under ${EXPERIENCE_MIN_AGE} accompanied by a parent or guardian.`,
   },
   {
     heading: 'Safety and conduct',

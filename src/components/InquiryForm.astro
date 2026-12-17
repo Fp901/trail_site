@@ -24,7 +24,7 @@ import { withBase } from '../data/site';
 const config = {
   pricePp: EXPERIENCE_PRICE_PP,
   minCharge: MIN_CHARGE,
-  experiences: experiences.map((e) => ({ slug: e.slug, periods: e.periods, extras: e.hospitality })),
+  experiences: experiences.map((e) => ({ slug: e.slug, periods: e.periods, extras: e.hospitality, minAge: e.minAge })),
   extras: hospitality.map((h) => ({ slug: h.slug, pricePp: h.pricePp, period: hospitalityPeriod(h.slug) })),
 };
 const sizes = Array.from({ length: MAX_PARTICIPANTS - MIN_PARTICIPANTS + 1 }, (_, i) => i + MIN_PARTICIPANTS);
@@ -117,10 +117,10 @@ const sizes = Array.from({ length: MAX_PARTICIPANTS - MIN_PARTICIPANTS + 1 }, (_
     <textarea id="iq-message" name="message" rows="3" maxlength="2000"></textarea>
   </div>
 
-  <div class="form-field bform__declaration">
+  <div class="form-field bform__declaration" data-age-field>
     <label class="bform__check">
       <input type="checkbox" name="ageConfirmed" id="iq-age" required aria-describedby="iq-age-err" />
-      <span>Everyone in my group will be {EXPERIENCE_MIN_AGE} or older on the day.</span>
+      <span>Everyone in my group will be {EXPERIENCE_MIN_AGE} or older on the day (walks only; game drives take all ages).</span>
     </label>
     <span class="form-error" id="iq-age-err" aria-live="polite"></span>
   </div>
@@ -157,7 +157,7 @@ const sizes = Array.from({ length: MAX_PARTICIPANTS - MIN_PARTICIPANTS + 1 }, (_
   interface Config {
     pricePp: number;
     minCharge: number;
-    experiences: { slug: string; periods: string[]; extras: string[] }[];
+    experiences: { slug: string; periods: string[]; extras: string[]; minAge: number | null }[];
     extras: { slug: string; pricePp: number; period: string | null }[];
   }
 
@@ -188,6 +188,9 @@ const sizes = Array.from({ length: MAX_PARTICIPANTS - MIN_PARTICIPANTS + 1 }, (_
     const nameEl = $<HTMLInputElement>('#iq-name');
     const emailEl = $<HTMLInputElement>('#iq-email');
     const ageEl = $<HTMLInputElement>('#iq-age');
+    const ageField = $<HTMLElement>('[data-age-field]');
+    // A drive takes all ages, so the age tick is hidden and not required for it.
+    const needsAge = () => current()?.minAge != null || !current();
 
     // Earliest date: tomorrow in South Africa (the server checks the same rule).
     const today = new Date().toLocaleDateString('en-CA', { timeZone: 'Africa/Johannesburg' });
@@ -218,6 +221,9 @@ const sizes = Array.from({ length: MAX_PARTICIPANTS - MIN_PARTICIPANTS + 1 }, (_
     function sync() {
       const e = current();
       periodField.hidden = !e || e.periods.length < 2;
+      ageField.hidden = !needsAge();
+      ageEl.required = needsAge();
+      if (!needsAge()) markField(ageEl, null);
       let anyShown = false;
       form!.querySelectorAll<HTMLElement>('[data-extra]').forEach((label) => {
         const x = config.extras.find((h) => h.slug === label.dataset.extra);
@@ -274,7 +280,7 @@ const sizes = Array.from({ length: MAX_PARTICIPANTS - MIN_PARTICIPANTS + 1 }, (_
         markField(el, err);
         if (err && !firstBad) firstBad = el;
       }
-      const ageErr = ageEl.checked ? null : 'Please confirm the minimum age.';
+      const ageErr = !needsAge() || ageEl.checked ? null : 'Please confirm the minimum age.';
       markField(ageEl, ageErr);
       if (ageErr && !firstBad) firstBad = ageEl;
       if (firstBad) {
@@ -289,7 +295,7 @@ const sizes = Array.from({ length: MAX_PARTICIPANTS - MIN_PARTICIPANTS + 1 }, (_
         date: dateEl.value,
         participants: Number(peopleEl.value),
         extras: fd.getAll('extras').map(String),
-        ageConfirmed: ageEl.checked,
+        ageConfirmed: needsAge() ? ageEl.checked : undefined,
         name: String(fd.get('name') ?? ''),
         email: String(fd.get('email') ?? ''),
         message: String(fd.get('message') ?? ''),
