@@ -16,7 +16,6 @@ import {
   MIN_CHARGED_PARTICIPANTS,
   MAX_PARTICIPANTS,
   activityCharge,
-  effectivePricePp,
   formatRand,
 } from '../../data/experiences';
 import { hospitality, goesWith } from '../../data/hospitality';
@@ -38,7 +37,8 @@ const jsonLd = [
 // Walks first and larger: walking is the differentiator (plan §6.1); the drive sits below.
 const walks = experiences.filter((e) => e.kind === 'walk');
 const drives = experiences.filter((e) => e.kind === 'drive');
-const examples = [2, 3, MIN_CHARGED_PARTICIPANTS, 6, MAX_PARTICIPANTS];
+// Every group size the price changes at: 1 to 4 share the minimum, then each extra guest.
+const extraSizes = Array.from({ length: MAX_PARTICIPANTS - MIN_CHARGED_PARTICIPANTS }, (_, i) => MIN_CHARGED_PARTICIPANTS + 1 + i);
 ---
 
 <Layout title={title} description={description} path="/experiences" jsonLd={jsonLd}>
@@ -90,23 +90,29 @@ const examples = [2, 3, MIN_CHARGED_PARTICIPANTS, 6, MAX_PARTICIPANTS];
           <a href={withBase('/accommodation')} class="underline decoration-ochre underline-offset-4">See where to stay</a>.
         </p>
       </div>
-      <table class="xp-table xp-table--full !mt-0">
-        <caption class="sr-only">What a departure costs, by group size</caption>
-        <thead>
-          <tr><th scope="col">People</th><th scope="col">You pay</th><th scope="col">Each person</th></tr>
-        </thead>
-        <tbody>
-          {
-            examples.map((n) => (
-              <tr>
-                <td>{n}</td>
-                <td>{formatRand(activityCharge(n))}</td>
-                <td>{formatRand(effectivePricePp(n))}</td>
-              </tr>
-            ))
-          }
-        </tbody>
-      </table>
+      <div class="price-card">
+        <table class="price-card__table">
+          <caption>What your group pays</caption>
+          <thead class="sr-only">
+            <tr><th scope="col">Group size</th><th scope="col">Total, VAT included</th></tr>
+          </thead>
+          <tbody>
+            <tr class="price-card__base">
+              <th scope="row">1 to {MIN_CHARGED_PARTICIPANTS} guests</th>
+              <td>{formatRand(activityCharge(MIN_CHARGED_PARTICIPANTS))}</td>
+            </tr>
+            {
+              extraSizes.map((n) => (
+                <tr>
+                  <th scope="row">{n} guests</th>
+                  <td>{formatRand(activityCharge(n))}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+        <a href={withBase(bookHref)} class="btn btn-primary price-card__cta">Check dates</a>
+      </div>
     </div>
   </Section>
 

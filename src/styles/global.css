@@ -5568,11 +5568,10 @@
     }
   }
   .price-lead {
-    margin: 1.5rem 0 0.75rem;
+    margin: 1.75rem 0 1rem;
     display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    gap: 0.5rem 0.75rem;
+    flex-direction: column;
+    gap: 0.4rem;
   }
   .price-lead strong {
     font-family: var(--font-display);
@@ -5588,6 +5587,60 @@
   }
   .xp-table.xp-table--full {
     max-width: none;
+  }
+
+  /* The price by group size: one quiet card, 1 to 4 as a single row, then each extra guest. */
+  .price-card {
+    border: 1px solid var(--color-hairline);
+    border-radius: var(--radius-lg);
+    background-color: color-mix(in srgb, white 45%, var(--color-cream));
+    padding: 1.75rem 1.5rem 1.5rem;
+  }
+  @media (min-width: 640px) {
+    .price-card {
+      padding: 2rem 2.25rem 2rem;
+    }
+  }
+  .price-card__table {
+    width: 100%;
+    border-collapse: collapse;
+    font-family: var(--font-body);
+  }
+  .price-card__table caption {
+    text-align: left;
+    padding-bottom: 0.75rem;
+    font-size: var(--text-2xs);
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--color-green);
+  }
+  .price-card__table th,
+  .price-card__table td {
+    padding: 0.8rem 0;
+    border-bottom: 1px solid var(--color-hairline);
+    font-size: var(--text-base);
+    color: var(--color-charcoal);
+  }
+  .price-card__table th {
+    text-align: left;
+    font-weight: 400;
+  }
+  .price-card__table td {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+  }
+  .price-card__base th,
+  .price-card__base td {
+    padding: 1rem 0;
+    font-family: var(--font-display);
+    font-size: var(--text-xl);
+    color: var(--color-earth);
+  }
+  .price-card__cta {
+    margin-top: 1.5rem;
+    width: 100%;
+    justify-content: center;
   }
 
   /* Bush hospitality as a short menu. */

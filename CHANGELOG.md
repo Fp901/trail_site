@@ -10,6 +10,11 @@ marked done. Dates are the working dates.
 
 ---
 
+## 2026-12-17: Experiences price card
+
+- The pricing block on `/experiences` replaces the People / You pay / Each person table, which made small groups look penalised and skipped sizes, with one price card: "1 to 4 guests" as a single row, then every size from 5 to 8, and a Check dates button. The headline price now sits above its label. Every figure still comes from `activityCharge()`; `verify-surfaces` checks it.
+
+
 ## 2026-12-17: Dependency security update
 
 - `npm audit fix` (no breaking changes): Astro 7.4.1 to 7.5.2, Vite 8.3.4 to 8.4.4, cross-spawn 7.1.2, `@vercel/functions` 3.13.0 (and with it a patched zod for the Vercel CLI config). Clears both critical advisories (Vite dev server, cross-spawn).

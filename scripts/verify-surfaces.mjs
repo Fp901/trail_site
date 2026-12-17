@@ -92,8 +92,8 @@ for (const p of publicFiles) {
 
 section('2. The pages that quote prices read the constants');
 const xp = read('src/pages/experiences/index.astro');
-assert('Experiences renders the example table from activityCharge()/effectivePricePp()',
-  /activityCharge\(n\)/.test(xp) && /effectivePricePp\(n\)/.test(xp));
+assert('Experiences renders the price card from activityCharge()',
+  /activityCharge\(n\)/.test(xp) && /activityCharge\(MIN_CHARGED_PARTICIPANTS\)/.test(xp));
 assert('Experiences reads EXPERIENCE_PRICE_PP and MIN_CHARGE', /EXPERIENCE_PRICE_PP/.test(xp) && /MIN_CHARGE/.test(xp));
 assert('the hospitality card reads pricePp', /item\.pricePp/.test(read('src/components/HospitalityCard.astro')));
 assert('the experience card reads EXPERIENCE_PRICE_PP', /EXPERIENCE_PRICE_PP/.test(read('src/components/ExperienceCard.astro')));
