@@ -1,4 +1,5 @@
 // TEMPORARY: holding pages while the site is rebuilt as the experience-only site
+// Preview branch preview/experience-site: a throwaway copy of main so Vercel builds a preview of the rebuild.
 // (docs/plans/experience-only-build-plan.md). Remove this file, and `output: 'server'` in
 // astro.config.mjs, at relaunch.
 //
