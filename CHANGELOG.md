@@ -10,6 +10,29 @@ marked done. Dates are the working dates.
 
 ---
 
+## Experience model, Phase 0: data and checks — 2026-12-17
+
+Foundations for the experience-only rebuild (CLAUDE.md Part 19, `docs/plans/experience-only-build-plan.md`).
+Nothing on the site uses these files yet; the trail code is untouched until Phase 1a.
+
+- `src/data/experiences.ts`: Dawn Wander, Dusk Wander, Guided Game Drive. R795 pp, the minimum
+  derived as the price of 4 (R3,180), max 8, resources per departure (walk 2 guides; drive 1 guide
+  and 1 vehicle), compatible add-ons, per-experience accents from the original tokens.
+- `src/data/hospitality.ts`: Bush Breakfast R245, Drinks & Sundowners R195, Bush Braai R395 (name
+  open); which experiences each fits is derived from `experiences.ts`.
+- `src/data/timetable.ts`: three daylight seasons, morning and afternoon slots, the 4-guide,
+  2-vehicle pool per weekday (rota open), cut-off 12:00 the day before, 12-month window.
+- `src/data/partners.ts`: the four lodges as a directory (profiles without trail references, existing
+  photos, outbound URL plus referral tag). Tented Camp hidden until its details arrive; no link is
+  shown until a URL is supplied.
+- `src/data/itineraries.ts`: Waterberg Weekend and Deeper Wander, experiences only (draft content).
+- `scripts/verify-timetable.mjs`: every day of the year against computed first light and sunset at
+  Rooiberg with a 5-minute margin (a 04:30 summer start fails on all 92 days of that season).
+- `scripts/verify-experience-pricing.mjs`: the spec's price table, participant limits, add-on fit,
+  and that every itinerary uses only experiences, periods and add-ons that exist and fit.
+
+---
+
 ## Temporary coming-soon page during the overhaul — 2026-12-17
 
 While the site is rebuilt, every public page answers **503 Service Unavailable** with
