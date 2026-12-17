@@ -10,6 +10,11 @@ marked done. Dates are the working dates.
 
 ---
 
+## 2026-12-17: WhatsApp button always visible
+
+- The floating WhatsApp button now shows on every page and screen size, at all times (it was phone only, and only while scrolling up). The footer keeps room beneath it so it never covers the Privacy link; it hides while the mobile menu is open.
+
+
 ## 2026-12-17: Copy pass, short and keyword-led
 
 - Safety toned down: "Two trail guides on every walk", FGASA-qualified, under the Two-Man Rule, in the light card style (the dark safety block is gone). "Armed" now appears once, in the safety FAQ, because walkers search for it.

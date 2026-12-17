@@ -410,8 +410,7 @@
     height: auto;
   }
 
-  /* Floating WhatsApp (mobile-only) now lives in WhatsAppButton.astro via Tailwind utilities;
-     the header WhatsApp link was removed (footer is the desktop contact path). */
+  /* Floating WhatsApp button: WhatsAppButton.astro, styled under .wa-fab below. */
 
   /* --- Mobile menu (Part 5.6) ---------------------------------------------- */
   .mobile-menu-toggle {
@@ -521,16 +520,10 @@
     font-weight: 500;
   }
 
-  /* --- Floating WhatsApp button (mobile only) ------------------------------
-     A fixed overlay, so it inevitably sits on top of whatever is at the bottom-right of the
-     viewport — it was landing on the stats bar's "DAYS WALKING" row and on body copy. Repairs:
-       1. It is revealed on an UPWARD scroll and docked away again as soon as you scroll down or
-          return to the top of the page, so it is never parked over what you are reading.
-       2. The footer reserves bottom room on mobile, so the last content always clears it.
-       3. It is hidden outright while the mobile menu is open.
-     The docked-by-default state lives inside @media (scripting: enabled): with JavaScript off
-     nothing would ever un-dock it, so in that case it stays permanently visible and the WhatsApp
-     path still works. Keying it that way also means it never paints and then vanishes. */
+  /* --- Floating WhatsApp button (every page, every screen size) -------------
+     Always visible, scrolling or not (owner request, 17 December 2026). The footer reserves
+     bottom room so the last content (the Privacy link) is never hidden under it, and it steps
+     aside while the full-screen mobile menu is open. */
   .wa-fab {
     position: fixed;
     right: max(1rem, env(safe-area-inset-right));
@@ -539,47 +532,24 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    width: 3.5rem; /* 56px hit area around a 48px visual circle */
+    width: 3.5rem; /* 56px hit area */
     height: 3.5rem;
     border-radius: 9999px;
     background-color: #25d366;
     color: #fff;
     box-shadow: 0 6px 20px rgba(36, 24, 17, 0.28);
-    transition:
-      transform 220ms ease,
-      opacity 220ms ease,
-      visibility 220ms ease;
+    transition: transform 220ms ease;
   }
   @media (min-width: 768px) {
     .wa-fab {
-      display: none;
+      right: max(1.5rem, env(safe-area-inset-right));
+      bottom: max(1.5rem, env(safe-area-inset-bottom));
     }
   }
   .wa-fab:hover {
     transform: scale(1.05);
   }
-  @media (scripting: enabled) {
-    /* Slid clear, not merely faded, so a docked button cannot be tapped by accident. */
-    .wa-fab {
-      opacity: 0;
-      transform: translateY(150%);
-      pointer-events: none;
-    }
-    .wa-fab.is-shown,
-    /* A docked button is invisible but still in the tab order, so keyboard focus has to bring it
-       back — otherwise a keyboard or switch-access user lands on something they cannot see. */
-    .wa-fab:focus-visible {
-      opacity: 1;
-      transform: none;
-      pointer-events: auto;
-    }
-    .wa-fab.is-shown:hover {
-      transform: scale(1.05);
-    }
-  }
-  /* Out of the way entirely while the full-screen menu is open. */
   body:has(.mobile-menu.is-open) .wa-fab {
-    opacity: 0;
     visibility: hidden;
     pointer-events: none;
   }
@@ -588,13 +558,8 @@
       transition: none;
     }
   }
-  /* Reserve room under the last content on every page so the button never covers it. Applied to
-     the footer, not to <body>: body padding would paint a cream strip below the earth footer.
-     Mobile only — the button does not render at all from 768px. */
-  @media (max-width: 767.98px) {
-    body > footer {
-      padding-bottom: 5rem;
-    }
+  body > footer {
+    padding-bottom: 5rem;
   }
 
   /* Skip-link — visually hidden until focused, then slides into view (a11y / DoD #3). */
