@@ -24,6 +24,11 @@ and rankings are kept and recrawled later. Meant for under two weeks.
 - `astro.config.mjs`: `output: 'server'` on the Vercel build, so the middleware runs in front of
   every page (the adapter's edge middleware does not cover prerendered pages). Sitemap unchanged.
 - **Relaunch:** delete `src/middleware.ts` and remove `output: 'server'`.
+- **Long-stay stage (added 2026-12-17, switches itself on 2026-12-28 SAST):** the rebuild runs past
+  the two weeks a 503 is safe for, so from 28 December the **home page** answers 200 with an
+  indexable holding page ("Discover RoiSan. Wander deeper.", canonical, OG tags, the reserve and
+  experience facts the site already publishes, no prices). Every other public page stays 503; their
+  URLs are rewritten or 301-redirected at relaunch. Tested with a faked clock either side of midnight.
 
 ---
 
