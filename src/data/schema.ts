@@ -95,16 +95,73 @@ export function touristAttractionSchema(opts: { name: string; description: strin
   };
 }
 
-// TouristTrip — strong entity/AI signal (Part 10.4). Pricing Offer lives on Rates (step 10).
-export const touristTripSchema = {
+// RoiSan Reserve as a place (Part 19; plan §11): the entity the experiences sit in.
+export const touristDestinationSchema = {
   '@context': 'https://schema.org',
-  '@type': 'TouristTrip',
-  name: site.name,
+  '@type': 'TouristDestination',
+  '@id': `${site.url}/discover-roisan#destination`,
+  name: 'RoiSan Reserve',
   description:
-    'A 3-night, 3-day all-inclusive point-to-point walking safari through 15,000 ha of malaria-free Big 5 mountain wilderness near Rooiberg, Limpopo (the Waterberg), about 2.5 hours from OR Tambo International Airport. Roughly 15 to 20 km a day between three private safari lodges, with luggage moved ahead each day; groups of 2 to 8 with two experienced, FGASA qualified trail guides at all times, all meals and conservation levies included. Perfect for families, friends or corporate groups.',
-  touristType: ['Walking safari', 'Multi-day hiking trail', 'Point-to-point trail'],
-  provider: { '@id': ORG_ID },
+    'A private, malaria-free Big Five reserve of about 15,000 ha near Rooiberg in the Waterberg, Limpopo, about 2.5 hours from OR Tambo International Airport.',
+  url: `${site.url}/discover-roisan`,
+  touristType: ['Guided bush walks', 'Game drives', 'Birding'],
+  address: {
+    '@type': 'PostalAddress',
+    addressLocality: 'Rooiberg',
+    addressRegion: 'Limpopo',
+    addressCountry: 'ZA',
+  },
 };
+
+// One guided experience with its per-person Offer (Part 19; plan §6.4). The minimum charge is
+// stated in the description rather than modelled, since schema.org has no clean field for it.
+export function experienceTripSchema(opts: {
+  slug: string;
+  name: string;
+  description: string;
+  pricePp: number;
+  minChargeText: string;
+}) {
+  const url = `${site.url}/experiences/${opts.slug}`;
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'TouristTrip',
+    '@id': `${url}#trip`,
+    name: opts.name,
+    description: opts.description,
+    url,
+    touristType: ['Guided bush walk', 'Wildlife experience'],
+    provider: { '@id': ORG_ID },
+    itinerary: { '@id': `${site.url}/discover-roisan#destination` },
+    offers: {
+      '@type': 'Offer',
+      price: opts.pricePp,
+      priceCurrency: 'ZAR',
+      description: `Per person, VAT included. ${opts.minChargeText}`,
+      availability: 'https://schema.org/InStock',
+      url: `${site.url}/book`,
+      seller: { '@id': ORG_ID },
+    },
+  };
+}
+
+// A partner lodge (Part 19; plan §6.5). Its own site is its url; we never state rates or rooms.
+export function lodgingBusinessSchema(opts: { name: string; description: string; url: string | null }) {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'LodgingBusiness',
+    name: opts.name,
+    description: opts.description,
+    ...(opts.url ? { url: opts.url } : {}),
+    containedInPlace: { '@id': `${site.url}/discover-roisan#destination` },
+    address: {
+      '@type': 'PostalAddress',
+      addressLocality: 'Rooiberg',
+      addressRegion: 'Limpopo',
+      addressCountry: 'ZA',
+    },
+  };
+}
 
 // BlogPosting for one published article on /blog (CLAUDE.md Part 18, migration 0025). Built only
 // from the article's own published fields; the publisher is the Organization above.

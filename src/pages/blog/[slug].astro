@@ -35,7 +35,7 @@ const jsonLd = post
       webPageSchema({ path, name: post.title, description }),
       breadcrumbSchema([
         { name: 'Home', path: '/' },
-        { name: 'Blog', path: '/blog' },
+        { name: 'Journal', path: '/blog' },
         { name: post.title, path },
       ]),
       blogPostingSchema({ path, headline: post.title, description, datePublished: post.published_at, image: ogImage }),
@@ -86,11 +86,11 @@ const jsonLd = post
           <div class="blog-end mx-auto mt-14 max-w-3xl">
             <p class="font-display text-2xl text-earth">Walk it yourself</p>
             <p class="mt-2 font-body text-charcoal/80">
-              Three nights and three days on foot through a private Big 5 reserve in the Waterberg, with two trail guides and every meal included.
+              Guided bush walks at dawn and dusk, and game drives, in RoiSan, a private Big Five reserve in the Waterberg. Every walk is led by two trail guides.
             </p>
             <div class="mt-6 flex flex-wrap gap-3">
-              <a href={withBase('/rates')} class="btn btn-primary">See dates and book</a>
-              <a href={withBase('/blog')} class="btn btn-secondary">More from the blog</a>
+              <a href={withBase('/experiences')} class="btn btn-primary">See the experiences</a>
+              <a href={withBase('/blog')} class="btn btn-secondary">More from the Journal</a>
             </div>
           </div>
         </Section>

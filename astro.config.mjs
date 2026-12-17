@@ -46,6 +46,11 @@ export default defineConfig({
   // search engines transfer ranking to the new URL.
   redirects: {
     '/sanctuaries': { status: 301, destination: '/accommodation' },
+    // Experience model (Part 19.4): the retired trail pages, so their links and rankings carry over.
+    '/the-trail': { status: 301, destination: '/experiences' },
+    '/rates': { status: 301, destination: '/book' },
+    '/how-pricing-works': { status: 301, destination: '/experiences' },
+    '/sadc-slackpacking': { status: 301, destination: '/' },
   },
 
   // Content-Security-Policy (Part 11.2). Astro auto-hashes the inline <script>/<style> it emits and
@@ -108,15 +113,14 @@ export default defineConfig({
 
   integrations: [
     sitemap({
-      // Exclude transactional API + booking routes (Part 10.1), and the unlisted SADC page,
-      // which is reachable only from the QR code on the direct-marketing PDF and must not appear
-      // in search or in the main site's navigation (business plan 5.3).
+      // Exclude transactional API + booking routes (Part 10.1), and the redirect stubs of the
+      // retired trail pages (Part 19.4), which must never be listed as pages.
       filter: (page) =>
         !page.includes('/api/') &&
         !page.includes('/booking/') &&
         !page.includes('/pretrip') &&
         !page.includes('/trip-info') &&
-        !page.includes('/sadc-slackpacking') &&
+        !/\/(the-trail|rates|how-pricing-works|sadc-slackpacking|sanctuaries)\/?$/.test(page) &&
         !page.includes('/admin'),
       // List each page exactly as its canonical tag names it (Seo.astro: no trailing slash,
       // except the home page). Both forms load, and a sitemap that lists the slash form while

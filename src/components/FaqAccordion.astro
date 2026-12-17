@@ -1,7 +1,12 @@
 ---
 // FaqAccordion — Part 7. Native <details>/<summary> (keyboard + SR friendly out of the box).
 // `name` makes them an exclusive accordion in modern browsers; degrades gracefully otherwise.
-import { faqs } from '../data/logistics';
+import type { Faq } from '../data/logistics';
+
+interface Props {
+  items: Faq[];
+}
+const { items: faqs } = Astro.props;
 ---
 
 <div class="faq">

@@ -1,120 +1,67 @@
 ---
-// The Safari Lodges (/accommodation) — Part 8.3, carried forward from the former /sanctuaries page
-// (real photography retained) with clearer structure and visual hierarchy. The old /sanctuaries URL
-// 301-redirects here (astro.config.mjs). Three private lodges under one premium trail standard.
-import { Image } from 'astro:assets';
+// Where to Stay (/accommodation): experience model, CLAUDE.md Part 19; plan §6.5. Same URL as the
+// former Safari Lodges page (and /sanctuaries 301s here). A directory of the reserve's partner
+// lodges: Rooiberg Wander does not sell stays, so each card links out to the lodge's own booking
+// site, with no rates, rooms or availability. LodgingBusiness JSON-LD per lodge.
 import Layout from '../layouts/Layout.astro';
 import Section from '../components/Section.astro';
-import SanctuaryCard from '../components/SanctuaryCard.astro';
-import LodgeLightbox from '../components/LodgeLightbox.astro';
-import { sanctuaries } from '../data/sanctuaries';
-import { webPageSchema, breadcrumbSchema, touristAttractionSchema } from '../data/schema';
+import PartnerCard from '../components/PartnerCard.astro';
+import { publishedPartners } from '../data/partners';
+import { bookHref, withBase } from '../data/site';
+import { webPageSchema, breadcrumbSchema, lodgingBusinessSchema } from '../data/schema';
 
-const title = 'Walking Safari Lodges in the Waterberg | Rooiberg Wander';
+const title = 'Where to Stay in RoiSan Reserve, Waterberg | Rooiberg Wander';
 const description =
-  "Walk lodge to lodge through a malaria-free Big 5 reserve in the Waterberg: Temminck's Lodge, Oukraal and Rustwood, each with a pool, 2.5 hours from Johannesburg.";
+  "Self-catering private lodges in RoiSan Reserve, Waterberg: Temminck's Lodge, Oukraal, Rustwood and a tented camp. Book your stay with the lodge, then add guided walks and drives.";
+
+const lodges = publishedPartners();
 
 const jsonLd = [
   webPageSchema({ path: '/accommodation', name: title, description }),
   breadcrumbSchema([
     { name: 'Home', path: '/' },
-    { name: 'The Safari Lodges', path: '/accommodation' },
+    { name: 'Where to Stay', path: '/accommodation' },
   ]),
-  ...sanctuaries.map((s) => touristAttractionSchema({ name: s.name, description: s.description })),
+  // A placeholder profile is not yet a fact worth stating to search engines.
+  ...lodges
+    .filter((p) => !p.placeholder)
+    .map((p) => lodgingBusinessSchema({ name: p.name, description: p.profile, url: p.bookingUrl })),
 ];
-
-// Trail context per lodge — grounded in the itinerary (Day 2 crosses Groenkop to Oukraal; Day 3
-// takes the Elandsberg L-Kloof to Rustwood; Temminck's is the Day 1 arrival and Day 4 return).
-// Second, human-readable anchor per lodge. The data keys are historic ('rotavi' is Temminck's
-// Lodge), and those URLs must keep resolving, but a fragment is visible in the address bar and
-// should match the name on the page.
-const anchorAlias: Record<string, string> = {
-  rotavi: 'temmincks',
-};
-
-const context: Record<string, string> = {
-  rotavi: "Day 1 arrival & Day 4 return · the valley basecamp",
-  oukraal: "Day 2 · Temminck's Lodge → Oukraal, over Groenkop",
-  rustwood: 'Day 3 · Oukraal → Rustwood, via the Elandsberg L-Kloof',
-};
 ---
 
 <Layout title={title} description={description} path="/accommodation" jsonLd={jsonLd}>
-  <Section bg="cream" labelledby="lodges-heading" space="lg">
+  <Section bg="cream" labelledby="stay-heading" space="lg">
     <div class="max-w-3xl">
       <p class="font-body text-2xs font-semibold uppercase tracking-[0.14em] text-green">
-        The Safari Lodges
+        Where to stay
       </p>
-      <h1 id="lodges-heading" class="mt-4 font-display text-4xl text-earth sm:text-5xl md:text-6xl">
-        Accommodation
+      <h1 id="stay-heading" class="mt-4 font-display text-4xl text-earth sm:text-5xl md:text-6xl">
+        Stay on the reserve
       </h1>
       <p class="mt-6 font-body text-lg leading-relaxed text-charcoal sm:text-xl">
-        Rooiberg Wander is point-to-point: you walk from one lodge to the next
-        and sleep somewhere new each night, with a pool, a fire and a comfortable bed at the end of
-        every day. 
+        Stay at one of the reserve's private lodges, booked directly with the lodge. All are
+        self-catering. Your stay and your experiences are booked separately: the lodge looks after
+        your bed, and Rooiberg Wander takes you out into the reserve.
       </p>
     </div>
 
-  </Section>
-
-  <Section bg="cream" labelledby="amenities-heading" space="md" containerClass="!pt-0">
-    <div class="max-w-3xl">
-      <h2 id="amenities-heading" class="font-display text-2xl text-earth sm:text-3xl">
-        Three Lodges. One Journey
-      </h2>
-      <p class="mt-3 font-body leading-relaxed text-charcoal/85">
-        Each of the three lodges is fully equipped to the same premium standard including
-        a pool and WiFi. Everything you need is waiting when you arrive.
-      </p>
-    </div>
-  </Section>
-
-  {/* Jump-nav — new, per the approved wireframe: lets a guest tap straight to the lodge they're
-      curious about instead of scrolling past all three. */}
-  <Section bg="cream" space="md" containerClass="!pt-0 !pb-0">
-    <ul class="jumpnav" aria-label="Jump to a lodge">
-      {
-        sanctuaries.map((s) => (
-          <li data-accent={s.accentVar.replace('--color-', '')}>
-            <a href={`#${anchorAlias[s.id] ?? s.id}`} class="jumpnav__link">
-              {s.heroImage && (
-                <Image
-                  src={s.heroImage}
-                  alt=""
-                  class="jumpnav__thumb"
-                  widths={[320, 500, 720]}
-                  sizes="(min-width: 640px) 30vw, 33vw"
-                  loading="lazy"
-                />
-              )}
-              <span class="jumpnav__name">{s.name}</span>
-            </a>
-          </li>
-        ))
-      }
+    <ul class="partner-cards" aria-label="Lodges on RoiSan Reserve">
+      {lodges.map((p) => <li><PartnerCard partner={p} /></li>)}
     </ul>
   </Section>
 
-  <Section bg="cream" space="md" containerClass="!pt-0">
-    {
-      sanctuaries.map((s, i) => (
-        <SanctuaryCard
-          id={s.id}
-          aliasId={anchorAlias[s.id]}
-          name={s.name}
-          role={s.role}
-          description={s.description}
-          alt={s.alt}
-          accentVar={s.accentVar}
-          heroImage={s.heroImage}
-          gallery={s.gallery}
-          morePhotos={s.morePhotos}
-          context={context[s.id]}
-          amenities={s.amenities}
-          reverse={i % 2 === 1}
-        />
-      ))
-    }
+  <Section bg="earth" space="md" labelledby="stay-cta-heading">
+    <div class="max-w-3xl">
+      <h2 id="stay-cta-heading" class="font-display text-3xl text-cream sm:text-4xl">
+        Then add your experiences
+      </h2>
+      <p class="mt-5 max-w-2xl font-body leading-relaxed text-cream/85">
+        Once your stay is booked, choose your guided walks and drives for the days you are here.
+      </p>
+      <div class="mt-8 flex flex-wrap gap-4">
+        <a href={withBase(bookHref)} class="btn btn-primary">Book Now</a>
+        <a href={withBase('/itineraries')} class="btn btn-ghost">See suggested itineraries</a>
+      </div>
+    </div>
   </Section>
-  <LodgeLightbox />
 </Layout>

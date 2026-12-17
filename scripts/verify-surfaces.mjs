@@ -1,26 +1,24 @@
-// Supporting surfaces: every page, email and data file that quotes a price, a discount, a
-// minimum or a date must READ the constant rather than repeat the number.
+// Supporting surfaces, experience model (CLAUDE.md Part 19; build plan §11): every page and
+// component that quotes an experience or hospitality price must READ it from
+// src/data/experiences.ts / hospitality.ts rather than repeat the number, the retired trail pages
+// stay retired, and llms.txt (static, read by AI crawlers) states the current figures.
 // Run: npx tsx scripts/verify-surfaces.mjs
 //
-// The failure this guards against is drift, not breakage. A hardcoded copy of a rate keeps
-// rendering perfectly while quietly advertising a number we no longer honour, which is worse than
-// a crash: nothing fails, and the site lies. It matters more under commercial model v4 than it
-// did before, because rates now change on a published schedule (+8% in 2028, +5% in 2029) rather
-// than only when someone decides to reprice.
-import { readFileSync } from 'node:fs';
+// The failure this guards against is drift, not breakage: a hardcoded price keeps rendering
+// perfectly while quietly advertising a number we no longer honour.
+import { readFileSync, readdirSync, statSync, existsSync } from 'node:fs';
+import { join, relative } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import {
-  BASE_PP_TRIP,
-  FROM_PP_TRIP,
-  FROM_PP_TRIP_DISPLAY,
-  LAST_MINUTE_DISCOUNT,
-  MAX_GROUP_SIZE,
-  MIN_PARTY_CATERED,
-  BOOKING_OPEN_DISPLAY,
+  EXPERIENCE_PRICE_PP,
+  MIN_CHARGE,
+  MAX_PARTICIPANTS,
+  activityCharge,
+  effectivePricePp,
+  experiences,
   formatRand,
-  rateFor,
-  inclusions,
-  exclusions,
-} from '../src/data/rates.ts';
+} from '../src/data/experiences.ts';
+import { hospitality } from '../src/data/hospitality.ts';
 
 let failed = 0;
 function assert(label, cond, detail) {
@@ -31,133 +29,119 @@ function assert(label, cond, detail) {
   }
 }
 const section = (t) => console.log(`\n--- ${t} ${'-'.repeat(Math.max(0, 66 - t.length))}`);
-const read = (p) => readFileSync(new URL('../' + p, import.meta.url), 'utf8');
+const ROOT = fileURLToPath(new URL('..', import.meta.url));
+const read = (p) => readFileSync(join(ROOT, p), 'utf8');
 
-const actions = read('src/actions/index.ts');
-const home = read('src/pages/index.astro');
-const rates = read('src/pages/rates.astro');
-const explainer = read('src/pages/how-pricing-works.astro');
-const table = read('src/components/RatesTable.astro');
-const widget = read('src/components/BookingWidget.astro');
-const sadc = read('src/pages/sadc-slackpacking.astro');
-const email = read('src/lib/email.ts');
-const llms = read('public/llms.txt');
-
-// Every rand figure the model can currently produce, as a formatted string. Any of these appearing
-// as a literal in a page is a hardcoded price.
-const liveFigures = new Set();
-for (const year of [2027, 2028, 2029]) {
-  for (const catering of ['catered', 'uncatered']) {
-    for (const residency of ['sadc', 'international']) {
-      for (const highSeason of [true, false]) {
-        liveFigures.add(formatRand(rateFor({ catering, residency, year, highSeason })));
-      }
-    }
+function walk(dir, out = []) {
+  for (const name of readdirSync(join(ROOT, dir))) {
+    const p = join(dir, name);
+    if (statSync(join(ROOT, p)).isDirectory()) walk(p, out);
+    else if (/\.(astro|ts|tsx|md)$/.test(name)) out.push(p);
   }
+  return out;
 }
 
-section('1. No page hardcodes a rate the engine computes');
-for (const [name, src] of [
-  ['index.astro', home],
-  ['rates.astro', rates],
-  ['how-pricing-works.astro', explainer],
-  ['RatesTable.astro', table],
-  ['sadc-slackpacking.astro', sadc],
+// Code that belongs to the retired trail and is removed with the old booking engine in Phase 1b
+// (build plan §10.3). It can no longer be reached from a public page.
+const RETIRING = new Set([
+  'src/components/BookingWidget.astro',
+  'src/components/RatesTable.astro',
+  'src/components/RefundPolicySection.astro',
+  'src/components/PaymentTrust.astro',
+  'src/components/InclusionsSection.astro',
+  'src/components/BetaBanner.astro',
+  'src/components/ItineraryTimeline.astro',
+  'src/components/DayCard.astro',
+  'src/components/RouteMap.astro',
+  'src/components/ElevationChart.astro',
+  'src/components/SanctuaryCard.astro',
+  'src/components/PretripForm.astro',
+]);
+const isRetiring = (p) =>
+  RETIRING.has(p) || p.startsWith('src/pages/pretrip/') || p.startsWith('src/pages/trip-info/');
+
+// Public surfaces: pages (not admin or the API) and components.
+const publicFiles = [...walk('src/pages'), ...walk('src/components')]
+  .map((p) => relative(ROOT, join(ROOT, p)))
+  .filter((p) => !p.startsWith('src/pages/admin/') && !p.startsWith('src/pages/api/') && !isRetiring(p));
+
+// Tested against what SHIPS: comments are stripped first.
+const shipped = (src) =>
+  src.replace(/\{\/\*[\s\S]*?\*\/\}/g, '').replace(/^\s*\/\/.*$/gm, '').replace(/\/\*[\s\S]*?\*\//g, '');
+
+section('1. No public page or component hardcodes an experience or extras price');
+const figures = new Set([formatRand(EXPERIENCE_PRICE_PP), formatRand(MIN_CHARGE)]);
+for (let n = 1; n <= MAX_PARTICIPANTS; n++) {
+  figures.add(formatRand(activityCharge(n)));
+  figures.add(formatRand(effectivePricePp(n)));
+}
+for (const h of hospitality) figures.add(formatRand(h.pricePp));
+// Bare numbers too ("795", "3,180", "3180"), not only the R-prefixed form.
+const bare = new Set([...figures].map((f) => f.slice(1)));
+for (const f of [...bare]) bare.add(f.replace(/,/g, ''));
+const bareRe = new RegExp(`(?<![\\d.,#-])(${[...bare].map((b) => b.replace(/,/g, ',')).join('|')})(?![\\d])`);
+for (const p of publicFiles) {
+  const src = shipped(read(p));
+  const hit = [...figures].filter((f) => src.includes(f));
+  const bareHit = src.match(bareRe);
+  // Image widths and similar (widths={[400, 600, 800]}) are not prices; only flag a bare number
+  // that sits next to a price word.
+  const priced = bareHit && new RegExp(`(R\\s?|rand\\s?)${bareHit[1]}|${bareHit[1]}\\s?(per person|pp)`, 'i').test(src);
+  assert(`${p} quotes no price as a literal`, hit.length === 0 && !priced, [...hit, priced ? bareHit[1] : ''].filter(Boolean).join(', '));
+}
+
+section('2. The pages that quote prices read the constants');
+const xp = read('src/pages/experiences/index.astro');
+assert('Experiences renders the example table from activityCharge()/effectivePricePp()',
+  /activityCharge\(n\)/.test(xp) && /effectivePricePp\(n\)/.test(xp));
+assert('Experiences reads EXPERIENCE_PRICE_PP and MIN_CHARGE', /EXPERIENCE_PRICE_PP/.test(xp) && /MIN_CHARGE/.test(xp));
+assert('the hospitality card reads pricePp', /item\.pricePp/.test(read('src/components/HospitalityCard.astro')));
+assert('the experience card reads EXPERIENCE_PRICE_PP', /EXPERIENCE_PRICE_PP/.test(read('src/components/ExperienceCard.astro')));
+assert('the FAQ reads the constants', /EXPERIENCE_PRICE_PP/.test(read('src/data/visit.ts')) && /MIN_CHARGE/.test(read('src/data/visit.ts')));
+assert('MIN_CHARGE is derived from the per-person price', MIN_CHARGE === EXPERIENCE_PRICE_PP * 4);
+
+section('3. Accommodation is never sold or priced (Part 19.1)');
+const partners = read('src/data/partners.ts');
+assert('partners.ts has no price or rate field', !/\b(price|rate|tariff)\w*\s*:/i.test(shipped(partners)));
+const accom = shipped(read('src/pages/accommodation.astro')) + shipped(read('src/components/PartnerCard.astro'));
+assert('Where to Stay and the partner card show no rand amount', !/R\d/.test(accom));
+assert('partner booking links open in a new tab', /target="_blank"/.test(read('src/components/PartnerCard.astro')));
+
+section('4. The retired trail pages stay retired (Part 19.4)');
+const config = read('astro.config.mjs');
+for (const [from, to] of [
+  ['/the-trail', '/experiences'],
+  ['/rates', '/book'],
+  ['/how-pricing-works', '/experiences'],
+  ['/sadc-slackpacking', '/'],
 ]) {
-  const found = [...liveFigures].filter((f) => src.includes(f));
-  assert(`${name} quotes no rate as a literal`, found.length === 0, found.join(', '));
+  assert(`${from} is gone`, !existsSync(join(ROOT, `src/pages${from}.astro`)));
+  assert(`${from} 301s to ${to}`, config.includes(`'${from}': { status: 301, destination: '${to}' }`));
 }
-
-section('2. The figures that DO appear in copy come from the constants');
-assert('rates.astro derives its "from" price via rateFor()', /rateFor\(\{/.test(rates));
-assert('how-pricing-works reads FROM_PP_TRIP_DISPLAY', /FROM_PP_TRIP_DISPLAY/.test(explainer));
-assert('how-pricing-works computes its worked example from lib/pricing', /ppTripCentsFor\(/.test(explainer));
-assert('the rate table renders rateRows, not hand-written cells', /rateRows\.(flat)?[mM]ap/.test(table));
-// Public since the operator's 23 September 2026 decision: the table shows a derived SADC resident
-// row under each flagship row, and links to the FAQ that defines who qualifies.
-assert('the rate table renders the derived sadcRateRows beside each flagship row', /sadcRateRows\[i\]/.test(table));
-assert('the resident rows link to the FAQ definition', /withBase\('\/logistics#sadc-resident'\)/.test(table));
-assert('the SADC page derives its rate line', /rateFor\(\{/.test(sadc) && /sadcSelfCateredRates/.test(sadc));
-assert('the widget mirrors the price chain from the shipped base rate, never a literal',
-  /R\.baseRate \* \(R\.yearMultipliers/.test(widget) &&
-  /baseRate: BASE_PP_TRIP\[catering\]/.test(widget) &&
-  !new RegExp(`\\b${BASE_PP_TRIP.catered}\\b`).test(widget));
-
-section('3. Discounts, minimums and dates are read, not retyped');
-const pct = (d) => `${Math.round(d * 100)}%`;
-// (The resident-rate percentage is not quoted on any public page at all — asserted below.)
-assert('the last-minute percentage is derived in the widget',
-  /Math\.round\(LAST_MINUTE_DISCOUNT \* 100\)/.test(widget) || /Math\.round\(R\.lastMinuteDiscount \* 100\)/.test(widget));
-assert('group size comes from MAX_GROUP_SIZE / MIN_PARTY_CATERED on the rates page',
-  /MAX_GROUP_SIZE/.test(rates) && /MIN_PARTY_CATERED/.test(rates));
-assert('the launch date on the homepage reads BOOKING_OPEN_DISPLAY', /BOOKING_OPEN_DISPLAY/.test(home));
-// /rates deliberately does not state the start-day rule at all (operator decision, 16 Sep 2026:
-// keep that page as simple as possible; the calendar enforces it by not offering the date). So
-// the guard is conditional: a page may stay silent, but if it names the start days it must read
-// the constant rather than typing weekday names that a taper change would leave stale.
-const WEEKDAYS = /\b(Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday)\b/;
-for (const [name, src] of [['rates.astro', rates], ['how-pricing-works.astro', explainer], ['sadc-slackpacking.astro', sadc]]) {
-  assert(`${name} either stays silent on start days or reads START_DAYS_DISPLAY`,
-    !WEEKDAYS.test(src) || /START_DAYS_DISPLAY/.test(src));
+const deadLink = /(['"(])\/(the-trail|rates|how-pricing-works|sadc-slackpacking)(['"#?)/])/;
+for (const p of publicFiles) {
+  const m = shipped(read(p)).match(deadLink);
+  assert(`${p} links no retired page`, !m, m?.[0]);
 }
+const site = read('src/data/site.ts');
+assert('the nav is the Part 19.4 set',
+  ['/discover-roisan', '/experiences', '/accommodation', '/logistics'].every((h) => site.includes(`href: '${h}'`)) &&
+  /export const bookHref = '\/book'/.test(site));
 
-section('4. The included/excluded lists are shared, never restated');
-assert('rates.astro renders the inclusions array', /inclusions/.test(rates));
-assert('how-pricing-works renders the same arrays', /inclusions/.test(explainer) && /exclusions/.test(explainer));
-assert('the confirmation email renders them too', /inclusionsBlock/.test(email));
-assert('the SADC page uses its own pair, not the flagship one',
-  /uncateredInclusions/.test(sadc) && !/\binclusions\b/.test(sadc.replace(/uncateredInclusions|uncateredExclusions/g, '')));
-assert('every inclusion line appears exactly once in the array (no duplicate claims)',
-  new Set(inclusions).size === inclusions.length && new Set(exclusions).size === exclusions.length);
-
-section('5. llms.txt states the current model (it is read by AI crawlers, not rebuilt from code)');
+section('5. llms.txt states the current model (static, read by AI crawlers)');
+const llms = read('public/llms.txt');
 for (const [label, needle] of [
-  ['the flagship rate', formatRand(BASE_PP_TRIP.catered)],
-  ['the low-season rate', FROM_PP_TRIP_DISPLAY],
-  ['the launch date', BOOKING_OPEN_DISPLAY],
-  ['the last-minute discount', pct(LAST_MINUTE_DISCOUNT)],
-  ['the capacity', String(MAX_GROUP_SIZE)],
+  ['the per-person price', formatRand(EXPERIENCE_PRICE_PP)],
+  ['the minimum charge', formatRand(MIN_CHARGE)],
+  ['the group cap', `up to ${MAX_PARTICIPANTS} people`],
+  ...hospitality.map((h) => [`${h.name}`, `${formatRand(h.pricePp)} per person`]),
+  ...experiences.map((e) => [e.name, e.name.replace(/^The /, '')]),
+  ['the Two-Man Rule', 'Two-Man Rule'],
 ]) {
   assert(`llms.txt states ${label} (${needle})`, llms.includes(needle));
 }
-assert('llms.txt does NOT link the unlisted SADC page', !llms.includes('sadc-slackpacking'));
-// The public site is written for the international market and does not disclose that a resident
-// rate exists (operator decision, 16 Sep 2026). llms.txt is fed to AI crawlers, so it is public
-// for this purpose: it must quote the published rate and nothing about the resident band.
-assert('llms.txt does not disclose the resident rate band', !/sadc/i.test(llms));
-// Tested against what SHIPS, not the source: a code comment explaining why the band is withheld
-// is useful and never reaches the browser, so stripping comments first is the honest check.
-const shipped = (src) =>
-  src.replace(/\{\/\*[\s\S]*?\*\/\}/g, '').replace(/^\s*\/\/.*$/gm, '').replace(/\/\*[\s\S]*?\*\//g, '');
-// The rates table, the FAQ and (since the rooms model, 23 Sep 2026) the booking widget and the
-// rates page's "How booking works" steps show the SADC discount openly. The home page and the
-// pricing explainer still say nothing about it.
-for (const [name, src] of [['index.astro', home], ['how-pricing-works.astro', explainer]]) {
-  assert(`${name} ships no mention of the resident rate band`, !/sadc/i.test(shipped(src)));
-}
-assert('the widget states the SADC discount and reads its percentage from the constant',
-  /SADC resident discount: \{SADC_DISCOUNT_PERCENT\}% off/.test(widget));
-assert('the widget lists the SADC countries from data/countries.ts, never typed',
-  /\[\.\.\.SADC_COUNTRIES\]\.map\(countryName\)/.test(widget) && !/Botswana/.test(widget));
-
-// Rates are public, so the page may ship them for the estimate. What must never happen is the
-// browser deciding the price: getRateContext is gone, and createCheckout takes counts only.
-assert('getRateContext is gone from the server and the widget',
-  !/getRateContext/.test(actions) && !/getRateContext/.test(shipped(widget)));
-const checkoutInput = actions.slice(actions.indexOf('createCheckout: defineAction'), actions.indexOf('handler: async (input, ctx)'));
-assert('createCheckout takes counts, never a price or a rate band, from the browser',
-  /singleRooms: z\.number\(\)/.test(checkoutInput) &&
-  /sadcCount: z\.number\(\)/.test(checkoutInput) &&
-  !/residency: z\./.test(checkoutInput) &&
-  !/(price|total|amount)\w*: z\./i.test(checkoutInput) &&
-  !/country: z\./.test(checkoutInput));
-assert('the widget payload sends counts, not a price',
-  /singleRooms: singleRooms\(\),/.test(widget) && /sadcCount: sadcCount\(\),/.test(widget) &&
-  !/totalCents:|price:/.test(widget.slice(widget.indexOf('const payload = {'), widget.indexOf('const payload = {') + 900)));
-assert('the declaration field is named neutrally, since page source is readable by a visitor',
-  /name="residencyDeclaration"/.test(widget) && /residencyDeclaration: z\.boolean/.test(readFileSync(new URL('../src/actions/index.ts', import.meta.url), 'utf8')));
-assert('FROM_PP_TRIP is the low-season flagship rate, derived',
-  FROM_PP_TRIP === rateFor({ catering: 'catered', residency: 'international', year: 2027, highSeason: false }));
+assert('llms.txt links no retired page', !/the-trail|\/rates|how-pricing-works|sadc-slackpacking/.test(llms));
+assert('llms.txt says accommodation is booked with the lodge', /booked directly with the lodge/.test(llms));
 
 console.log(`\n${failed === 0 ? 'ALL SURFACE CHECKS PASSED' : `${failed} CHECK(S) FAILED`}`);
 process.exit(failed === 0 ? 0 : 1);

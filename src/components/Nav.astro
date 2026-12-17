@@ -4,7 +4,7 @@
 // and switches to cream/blur + dark text on scroll. When false (interior pages), it is
 // solid cream from the top. The MobileMenu overlay (md:hidden) handles small screens.
 import { Image } from 'astro:assets';
-import { nav, site, withBase } from '../data/site';
+import { bookHref, nav, site, withBase } from '../data/site';
 import MobileMenu from './MobileMenu.astro';
 // Full logo lockup (same artwork as the footer), pre-coloured (no CSS mask): the cream version
 // shows over the dark hero, the standard version on the cream/scrolled/interior header. CSS
@@ -37,14 +37,8 @@ const isActive = (href: string) => {
       </span>
     </a>
 
-    {/* Desktop nav appears at lg (1024px), NOT md (768px), and that is deliberate rather than an
-        oversight. Measured with the horizontal nav forced on: at 768px and 820px four of the five
-        labels ("The Trail", "The Safari Lodges", "Trail Logistics & FAQ", "Rates & Booking") wrap
-        to two lines, and the link group sits flush against the logo with zero gap. They only stay
-        single-line from ~880px. lg is the nearest standard step above that with breathing room,
-        and it covers iPad landscape (1024px). The 880-1023px band still gets the hamburger; that
-        is a real but narrow gap, and the alternative — shortening the labels — would cost more in
-        clarity than it buys. Nothing below 768px is affected either way. */}
+    {/* Desktop nav appears at lg (1024px): five labels plus Book Now need ~900px to stay on one
+        line with breathing room beside the logo; below lg the hamburger takes over. */}
     <div class="hidden items-center gap-6 lg:flex xl:gap-8">
       <ul class="flex items-center gap-6 xl:gap-8">
         {
@@ -61,7 +55,7 @@ const isActive = (href: string) => {
           ))
         }
       </ul>
-      <a href={withBase('/rates#book')} class="nav-cta">Book dates</a>
+      <a href={withBase(bookHref)} class="nav-cta">Book Now</a>
     </div>
 
     <MobileMenu />

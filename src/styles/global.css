@@ -4997,3 +4997,221 @@
     transition-duration: 0.01ms !important;
   }
 }
+
+/* --- Experience model (Part 19): experience, hospitality and partner cards -------------------
+   Built on the home-lodge card language and the per-experience [data-accent]; tokens only. */
+@layer components {
+  .xp-cards {
+    list-style: none;
+    margin: 2.5rem 0 0;
+    padding: 0;
+    display: grid;
+    gap: 1.5rem;
+    grid-template-columns: 1fr;
+  }
+  @media (min-width: 640px) {
+    .xp-cards {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  @media (min-width: 1024px) {
+    .xp-cards {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 1.75rem;
+    }
+  }
+  .xp-card .home-lodge__context {
+    letter-spacing: 0.12em;
+  }
+  .xp-card__price {
+    margin-top: auto;
+    padding-top: 0.75rem;
+    font-family: var(--font-body);
+    font-size: var(--text-sm);
+    font-weight: 600;
+    color: var(--accent-ink, var(--color-earth));
+  }
+
+  .hosp-cards {
+    list-style: none;
+    margin: 2rem 0 0;
+    padding: 0;
+    display: grid;
+    gap: 1.25rem;
+    grid-template-columns: 1fr;
+  }
+  @media (min-width: 768px) {
+    .hosp-cards {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+  .hosp-card {
+    height: 100%;
+    padding: 1.4rem 1.4rem 1.5rem;
+    border: 1px solid var(--color-hairline);
+    border-top: 3px solid var(--color-ochre);
+    border-radius: var(--radius-lg);
+    background-color: color-mix(in srgb, var(--color-cream) 45%, #fff);
+    scroll-margin-top: 6rem;
+  }
+  .hosp-card__name {
+    font-family: var(--font-display);
+    font-size: var(--text-xl);
+    color: var(--color-earth);
+  }
+  .hosp-card__price {
+    margin-top: 0.35rem;
+    font-family: var(--font-display);
+    font-size: var(--text-2xl);
+    color: var(--color-earth);
+  }
+  .hosp-card__price span {
+    font-family: var(--font-body);
+    font-size: var(--text-sm);
+    color: color-mix(in srgb, var(--color-charcoal) 75%, transparent);
+  }
+  .hosp-card__summary {
+    margin-top: 0.75rem;
+    font-family: var(--font-body);
+    font-size: var(--text-base);
+    line-height: 1.6;
+    color: var(--color-charcoal);
+  }
+  .hosp-card__fits {
+    margin-top: 0.9rem;
+    font-family: var(--font-body);
+    font-size: var(--text-2xs);
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--color-green);
+  }
+
+  .partner-cards {
+    list-style: none;
+    margin: 2.5rem 0 0;
+    padding: 0;
+    display: grid;
+    gap: 1.75rem;
+    grid-template-columns: 1fr;
+  }
+  @media (min-width: 768px) {
+    .partner-cards {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 2rem;
+    }
+  }
+  .partner-card {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    overflow: hidden;
+    border: 1px solid var(--color-hairline);
+    border-radius: var(--radius-lg);
+    background-color: color-mix(in srgb, var(--color-cream) 45%, #fff);
+    scroll-margin-top: 6rem;
+  }
+  .partner-card__body {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 0.5rem;
+    padding: 1.25rem 1.35rem 1.4rem;
+  }
+  .partner-card__profile {
+    font-family: var(--font-body);
+    font-size: var(--text-base);
+    line-height: 1.6;
+    color: var(--color-charcoal);
+  }
+  .partner-card__cta {
+    margin-top: auto;
+    padding-top: 0.75rem;
+  }
+  .partner-card__pending {
+    margin-top: auto;
+    padding-top: 0.75rem;
+    font-family: var(--font-body);
+    font-size: var(--text-sm);
+    font-style: italic;
+    color: color-mix(in srgb, var(--color-charcoal) 75%, transparent);
+  }
+
+  /* Four partner lodges on the home page: 2 up from 640px, 4 up from 1024px. */
+  @media (min-width: 640px) {
+    .home-lodges--four {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  @media (min-width: 1024px) {
+    .home-lodges--four {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+  }
+
+  /* Price examples table (Experiences, product pages). */
+  .xp-table {
+    width: 100%;
+    max-width: 32rem;
+    margin-top: 1.5rem;
+    border-collapse: collapse;
+    font-family: var(--font-body);
+    font-size: var(--text-sm);
+  }
+  .xp-table caption {
+    text-align: left;
+    padding-bottom: 0.5rem;
+    color: color-mix(in srgb, var(--color-charcoal) 80%, transparent);
+  }
+  .xp-table th,
+  .xp-table td {
+    padding: 0.6rem 0.75rem 0.6rem 0;
+    border-bottom: 1px solid var(--color-hairline);
+    text-align: left;
+  }
+  .xp-table thead th {
+    font-size: var(--text-2xs);
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--color-green);
+  }
+  .xp-table td {
+    color: var(--color-charcoal);
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Itinerary day list. */
+  .itin {
+    margin-top: 2rem;
+    padding: 1.5rem;
+    border: 1px solid var(--color-hairline);
+    border-radius: var(--radius-lg);
+    background-color: color-mix(in srgb, var(--color-cream) 45%, #fff);
+  }
+  .itin__days {
+    list-style: none;
+    margin: 1.25rem 0 0;
+    padding: 0;
+    display: grid;
+    gap: 1rem;
+  }
+  .itin__day {
+    padding-left: 1rem;
+    border-left: 2px solid var(--color-ochre);
+  }
+  .itin__day-title {
+    font-family: var(--font-display);
+    font-size: var(--text-lg);
+    color: var(--color-earth);
+  }
+  .itin__acts {
+    margin: 0.35rem 0 0;
+    padding: 0;
+    list-style: none;
+    font-family: var(--font-body);
+    font-size: var(--text-sm);
+    line-height: 1.6;
+    color: var(--color-charcoal);
+  }
+}

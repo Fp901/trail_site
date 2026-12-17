@@ -1,79 +1,68 @@
 ---
-// Trail Logistics & FAQ (/logistics) — Part 8.4. Three mandatory blocks (safety emphasised)
-// + visible answer-first Q&A (Part 10.5). FAQPage JSON-LD included (Part 10.4, harmless).
+// Plan Your Visit & FAQ (/logistics): experience model, CLAUDE.md Part 19; plan §6.7. Same URL as
+// the former Trail Logistics page. Safety (Two-Man Rule) emphasised, then getting here, what to
+// bring, the seasons and answer-first FAQs (Part 10.5). FAQPage JSON-LD (Part 10.4, harmless).
 import Layout from '../layouts/Layout.astro';
 import Section from '../components/Section.astro';
 import PageHero from '../components/PageHero.astro';
 import FaqAccordion from '../components/FaqAccordion.astro';
+import { faqAnswerText } from '../data/logistics';
 import {
-  logisticsBlocks,
-  faqs,
-  faqAnswerText,
+  visitFaqs,
   transfers,
-  kitList,
+  whatToBring,
   seasons,
   seasonsIntro,
-} from '../data/logistics';
+  safety,
+} from '../data/visit';
 import { webPageSchema, breadcrumbSchema, faqPageSchema } from '../data/schema';
+import { site } from '../data/site';
 import rustwoodView from '../assets/images/rustwood-view.jpg';
 
-const title = 'Trail Logistics, Safety & FAQ';
+const title = 'Plan Your Visit: Getting Here, Safety & FAQ | Rooiberg Wander';
 const description =
-  'All-inclusive dining, luggage transfers; two experienced, FGASA qualified trail guides under the Two-Man Rule; moderate-to-challenging grading; 100% malaria-free.';
+  'Getting to RoiSan Reserve in the Waterberg, what to bring, the best time to visit and how bookings work. Two qualified trail guides on every walk. 100% malaria-free.';
 
 const jsonLd = [
   webPageSchema({ path: '/logistics', name: title, description }),
   breadcrumbSchema([
     { name: 'Home', path: '/' },
-    { name: 'Trail Logistics & FAQ', path: '/logistics' },
+    { name: 'Plan Your Visit', path: '/logistics' },
   ]),
-  faqPageSchema(faqs.map((f) => ({ q: f.q, a: faqAnswerText(f.a) }))),
+  faqPageSchema(visitFaqs.map((f) => ({ q: f.q, a: faqAnswerText(f.a) }))),
 ];
 ---
 
 <Layout title={title} description={description} path="/logistics" jsonLd={jsonLd}>
   <PageHero
     image={rustwoodView}
-    imageAlt="The view across the Waterberg hills from Rustwood's pool deck at sunset."
+    imageAlt="The view across the Waterberg hills from a lodge pool deck at sunset."
     labelledby="logistics-heading"
   >
     <div class="max-w-3xl">
       <p class="font-body text-2xs font-semibold uppercase tracking-[0.14em] text-green">
-        Before you walk
+        Plan your visit
       </p>
       <h1
         id="logistics-heading"
         class="mt-4 font-display text-4xl text-earth sm:text-5xl md:text-6xl"
       >
-        Trail logistics &amp; safety
+        Before you head out
       </h1>
       <p class="mt-6 font-body text-lg leading-relaxed text-charcoal sm:text-xl">
-        How dining, luggage transfers, fitness and safety work on the trail, in a 100% malaria-free
-        Big 5 reserve.
+        How to reach RoiSan Reserve, what to bring, when to come and how your guides keep you safe
+        in a 100% malaria-free Big Five reserve.
       </p>
     </div>
   </PageHero>
 
-  {/* !pb-0 as well as !pt-0: this section and the next are one continuous ruled list of .logblocks
-      (each carries its own top hairline + 1.75rem padding), split across two <Section>s only for
-      markup grouping. They share a background and have no divider, so the section's 64px
-      padding-bottom landed INSIDE the list as a rule followed by dead space — the one 64px gap in a
-      run that is otherwise 0. The .logblock rhythm governs the whole run now. */}
   <Section bg="cream" space="md" containerClass="!pt-0 !pb-0">
     <div class="max-w-3xl">
-      {
-        logisticsBlocks.map((b) => (
-          <div class:list={['logblock', b.emphasis && 'logblock--safety']}>
-            <p class="logblock__kicker">{b.kicker}</p>
-            <h2 class="logblock__title">{b.title}</h2>
-            {Array.isArray(b.body) ? (
-              b.body.map((p) => <p class="logblock__body">{p}</p>)
-            ) : (
-              <p class="logblock__body">{b.body}</p>
-            )}
-          </div>
-        ))
-      }
+      <div class="logblock logblock--safety" id="safety-rule">
+        <p class="logblock__kicker">Safety</p>
+        <h2 class="logblock__title">{safety.title}</h2>
+        <p class="logblock__body">{safety.body}</p>
+      </div>
     </div>
   </Section>
 
@@ -103,15 +92,14 @@ const jsonLd = [
     </div>
   </Section>
 
-  {/* What to pack — day-pack kit list (doubles as SEO: "what to pack for a walking safari"). */}
+  {/* What to bring on an outing. */}
   <Section bg="cream" space="md" labelledby="pack-heading" containerClass="!pt-0">
     <div class="max-w-3xl">
-      <p class="logblock__kicker">{kitList.kicker}</p>
-      <h2 id="pack-heading" class="logblock__title">{kitList.title}</h2>
-      <p class="logblock__body">{kitList.intro}</p>
+      <p class="logblock__kicker">What to bring</p>
+      <h2 id="pack-heading" class="logblock__title">What should I bring on a walk or drive?</h2>
       <ul class="mt-6 grid gap-x-8 gap-y-3 sm:grid-cols-2">
         {
-          kitList.items.map((item) => (
+          whatToBring.map((item) => (
             <li class="border-l-2 border-ochre pl-3 font-body text-charcoal/90">{item}</li>
           ))
         }
@@ -122,9 +110,9 @@ const jsonLd = [
   {/* When to walk — the Waterberg seasons (evergreen SEO). */}
   <Section bg="cream" space="md" labelledby="seasons-heading" containerClass="!pt-0">
     <div class="max-w-3xl">
-      <p class="logblock__kicker">When to walk</p>
+      <p class="logblock__kicker">When to come</p>
       <h2 id="seasons-heading" class="logblock__title">
-        When to walk: the seasons of the Rooiberg Wander
+        When is the best time to visit RoiSan?
       </h2>
       <p class="logblock__body">{seasonsIntro}</p>
     </div>
@@ -155,8 +143,11 @@ const jsonLd = [
         Frequently asked questions
       </h2>
       <div class="mt-8">
-        <FaqAccordion />
+        <FaqAccordion items={visitFaqs} />
       </div>
+      <p class="mt-10 font-body text-base text-charcoal/85">
+        More questions? <a href={site.contact.whatsappUrl} target="_blank" rel="noopener" class="info-link">Message us on WhatsApp<span class="sr-only"> (opens in a new tab)</span></a>
+      </p>
     </div>
   </Section>
 </Layout>

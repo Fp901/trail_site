@@ -8,7 +8,7 @@ import FacebookIcon from './FacebookIcon.astro';
 // Full logo lockup, pre-coloured cream for the dark earth footer (no CSS mask).
 import logoFullCream from '../assets/images/logo-full-cream.png';
 interface Props {
-  /** Overrides the tagline under the logo. The hidden self-catered page drops "All-inclusive." */
+  /** Overrides the tagline under the logo (defaults to site.hook). */
   hook?: string;
 }
 const { hook = site.hook } = Astro.props;
@@ -51,9 +51,9 @@ const hasSocial = Boolean(site.social.instagram || site.social.facebook);
               </li>
             ))
           }
-          {/* The blog is not in the header nav, which the memo fixes at five items. */}
+          {/* The Journal (the blog) lives in the footer, not the header nav (Part 19.4). */}
           <li>
-            <a href={withBase('/blog')} class="footer-link font-body text-sm text-cream/85">Blog</a>
+            <a href={withBase('/blog')} class="footer-link font-body text-sm text-cream/85">Journal</a>
           </li>
         </ul>
       </nav>

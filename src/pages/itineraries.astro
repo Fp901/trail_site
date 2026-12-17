@@ -1,0 +1,85 @@
+---
+// Suggested Itineraries (/itineraries): CLAUDE.md Part 19; plan §6.6. Planning guides, not
+// packages: experiences by day, with the stay booked separately at any partner lodge. "Book
+// these experiences" prefills /book?itinerary=<slug>, where everything stays optional.
+// DRAFT content (itineraries.ts), labelled as suggestions on the page.
+import Layout from '../layouts/Layout.astro';
+import Section from '../components/Section.astro';
+import { bookHref, withBase } from '../data/site';
+import { itineraries } from '../data/itineraries';
+import { experienceBySlug } from '../data/experiences';
+import { hospitalityBySlug } from '../data/hospitality';
+import { webPageSchema, breadcrumbSchema } from '../data/schema';
+
+const title = 'Suggested Itineraries in RoiSan, Waterberg | Rooiberg Wander';
+const description =
+  'Ideas for two or three nights in RoiSan Reserve, Waterberg: which guided walks, game drives and bush extras to book on each day of your stay.';
+
+const jsonLd = [
+  webPageSchema({ path: '/itineraries', name: title, description }),
+  breadcrumbSchema([
+    { name: 'Home', path: '/' },
+    { name: 'Suggested Itineraries', path: '/itineraries' },
+  ]),
+];
+
+const periodWord = (p: string) => (p === 'morning' ? 'Morning' : 'Afternoon');
+const nameOf = (slug: string) => experienceBySlug(slug)?.name ?? slug;
+const extrasOf = (slugs?: string[]) =>
+  (slugs ?? []).map((s) => hospitalityBySlug(s)?.name).filter(Boolean).join(' and ');
+---
+
+<Layout title={title} description={description} path="/itineraries" jsonLd={jsonLd}>
+  <Section bg="cream" labelledby="itin-heading" space="lg">
+    <div class="max-w-3xl">
+      <p class="font-body text-2xs font-semibold uppercase tracking-[0.14em] text-green">
+        Suggested itineraries
+      </p>
+      <h1 id="itin-heading" class="mt-4 font-display text-4xl text-earth sm:text-5xl md:text-6xl">
+        Ideas for your stay
+      </h1>
+      <p class="mt-6 font-body text-lg leading-relaxed text-charcoal sm:text-xl">
+        These are suggestions, not packages. Stay at any of the reserve's lodges, booked with the
+        lodge, and use an itinerary as a starting point: every experience and extra can be changed
+        when you book.
+      </p>
+    </div>
+
+    {
+      itineraries.map((it) => (
+        <article class="itin max-w-3xl" aria-labelledby={`itin-${it.slug}`} id={it.slug}>
+          <p class="font-body text-2xs font-semibold uppercase tracking-[0.14em] text-green">
+            {it.nights} nights · {it.days.length} days
+          </p>
+          <h2 id={`itin-${it.slug}`} class="mt-2 font-display text-2xl text-earth sm:text-3xl">
+            {it.name}
+          </h2>
+          <p class="mt-3 font-body text-base leading-relaxed text-charcoal">{it.summary}</p>
+          <ol class="itin__days">
+            {it.days.map((d) => (
+              <li class="itin__day">
+                <h3 class="itin__day-title">Day {d.day}: {d.title}</h3>
+                <ul class="itin__acts">
+                  {d.activities.map((a) => (
+                    <li>
+                      {periodWord(a.period)}: {nameOf(a.experience)}
+                      {a.hospitality && a.hospitality.length > 0 && <>, with {extrasOf(a.hospitality)}</>}
+                    </li>
+                  ))}
+                </ul>
+              </li>
+            ))}
+          </ol>
+          <p class="mt-6 font-body text-sm text-charcoal/80">
+            Stay at any partner lodge. <a href={withBase('/accommodation')} class="underline decoration-ochre underline-offset-4">See where to stay</a>.
+          </p>
+          <p class="mt-6">
+            <a href={withBase(`${bookHref}?itinerary=${it.slug}`)} class="btn btn-primary">
+              Book these experiences
+            </a>
+          </p>
+        </article>
+      ))
+    }
+  </Section>
+</Layout>

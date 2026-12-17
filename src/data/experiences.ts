@@ -12,6 +12,7 @@
 // Fields marked OPEN are placeholders for the owner's answers (build plan §13); the number is the
 // open question it waits on.
 import type { HospitalitySlug } from './hospitality';
+// Photos live in experience-media.ts, so this file stays importable by the Node check scripts.
 
 export type ExperienceSlug = 'dawn-wander' | 'dusk-wander' | 'game-drive';
 export type ExperienceKind = 'walk' | 'drive';
@@ -114,4 +115,16 @@ export function activityCharge(participants: number): number {
 // What each person effectively pays, floored to the rand (always in the guest's favour).
 export function effectivePricePp(participants: number): number {
   return Math.floor(activityCharge(participants) / participants);
+}
+
+// Format ZAR with comma thousands separators ("R3,180"). Kept here so the experience pages do not
+// depend on the retired trail rates module.
+export function formatRand(amount: number): string {
+  return 'R' + Math.round(amount).toLocaleString('en-US');
+}
+
+// How each experience is taken, for card labels.
+export function modeLabel(e: Experience): string {
+  const when = e.periods.length > 1 ? 'Morning or afternoon' : e.periods[0] === 'morning' ? 'Morning' : 'Afternoon';
+  return `${e.kind === 'walk' ? 'On foot' : 'Open vehicle'} · ${when}`;
 }

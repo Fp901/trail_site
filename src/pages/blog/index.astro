@@ -12,9 +12,9 @@ import { withBase } from '../../data/site';
 
 export const prerender = false;
 
-const title = 'Walking Safari Blog | Rooiberg Wander';
+const title = 'Journal: Walking and Wildlife in the Waterberg | Rooiberg Wander';
 const description =
-  'Stories and plain answers from a guided Big 5 walking safari in the Waterberg: what to pack, when to go and what three days on foot are really like.';
+  'Stories and plain answers from RoiSan Reserve in the Waterberg: guided bush walks, wildlife and birding, what to pack and when to come.';
 
 let posts: BlogListItem[] = [];
 let failed = false;
@@ -30,7 +30,7 @@ const jsonLd = [
   webPageSchema({ path: '/blog', name: title, description }),
   breadcrumbSchema([
     { name: 'Home', path: '/' },
-    { name: 'Blog', path: '/blog' },
+    { name: 'Journal', path: '/blog' },
   ]),
   ...(posts.length
     ? [blogSchema({ description, posts: posts.map((p) => ({ path: `/blog/${p.slug}`, headline: p.title, datePublished: p.published_at })) })]
@@ -41,13 +41,13 @@ const jsonLd = [
 <Layout title={title} description={description} path="/blog" noindex={posts.length === 0} jsonLd={jsonLd}>
   <Section bg="cream" labelledby="blog-heading">
     <div class="max-w-3xl">
-      <p class="eyebrow">Blog</p>
+      <p class="eyebrow">Journal</p>
       <h1 id="blog-heading" class="font-display text-4xl leading-[1.08] text-earth sm:text-5xl">
         Notes from the trail
       </h1>
       <p class="mt-5 font-body text-lg leading-relaxed text-charcoal/80">
-        What to pack, when to come and what three days on foot through the Waterberg are like, from
-        the people who walk it.
+        Walking, wildlife and birding in RoiSan Reserve, what to pack and when to come, from the
+        guides who walk it.
       </p>
     </div>
 

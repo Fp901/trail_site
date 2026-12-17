@@ -1,0 +1,141 @@
+---
+// Experiences (/experiences): Part 19; build plan §6.3. The three guided experiences (walks
+// first), how a private departure is priced, and the optional bush hospitality (#bush-hospitality,
+// linked from the FAQ and the experience pages). Every price renders from data.
+import Layout from '../../layouts/Layout.astro';
+import Section from '../../components/Section.astro';
+import PageHero from '../../components/PageHero.astro';
+import ExperienceCard from '../../components/ExperienceCard.astro';
+import HospitalityCard from '../../components/HospitalityCard.astro';
+import { bookHref, withBase } from '../../data/site';
+import {
+  experiences,
+  EXPERIENCE_PRICE_PP,
+  MIN_CHARGE,
+  MIN_CHARGED_PARTICIPANTS,
+  MAX_PARTICIPANTS,
+  activityCharge,
+  effectivePricePp,
+  formatRand,
+} from '../../data/experiences';
+import { hospitality } from '../../data/hospitality';
+import { webPageSchema, breadcrumbSchema } from '../../data/schema';
+import headerImg from '../../assets/images/walking-route-2.jpg';
+
+const title = 'Guided Bush Walks and Game Drives | Rooiberg Wander';
+const description = `Guided bush walks at dawn and dusk and guided game drives in RoiSan Reserve, Waterberg. ${formatRand(EXPERIENCE_PRICE_PP)} per person, your group only, with optional bush breakfast or sundowners.`;
+
+const jsonLd = [
+  webPageSchema({ path: '/experiences', name: title, description }),
+  breadcrumbSchema([
+    { name: 'Home', path: '/' },
+    { name: 'Experiences', path: '/experiences' },
+  ]),
+];
+
+// Walks first: walking is the differentiator (plan §6.1).
+const ordered = [...experiences].sort((a, b) => (a.kind === b.kind ? 0 : a.kind === 'walk' ? -1 : 1));
+const examples = [2, 3, MIN_CHARGED_PARTICIPANTS, 6, MAX_PARTICIPANTS];
+---
+
+<Layout title={title} description={description} path="/experiences" jsonLd={jsonLd}>
+  <PageHero
+    image={headerImg}
+    imageAlt="Guests following a guide along a footpath through dry Waterberg bushveld, hills on the horizon."
+    labelledby="xp-heading"
+  >
+    <div class="max-w-3xl">
+      <p class="font-body text-2xs font-semibold uppercase tracking-[0.14em] text-green">
+        Experiences · RoiSan Reserve
+      </p>
+      <h1 id="xp-heading" class="mt-4 font-display text-4xl text-earth sm:text-5xl md:text-6xl">
+        Walk the reserve, or drive it
+      </h1>
+      <p class="mt-6 font-body text-lg leading-relaxed text-charcoal sm:text-xl">
+        Every experience is a private departure for your group alone, led by qualified guides who
+        know RoiSan closely. Walk out at first light or in the late afternoon, or cover more ground
+        on a game drive. Add a bush breakfast, sundowners or a Bush Braai if you like.
+      </p>
+    </div>
+  </PageHero>
+
+  <Section bg="cream" space="md" labelledby="choose-heading">
+    <h2 id="choose-heading" class="font-display text-2xl text-earth sm:text-3xl">
+      Choose your experience
+    </h2>
+    <ul class="xp-cards">
+      {ordered.map((e) => <li><ExperienceCard experience={e} /></li>)}
+    </ul>
+  </Section>
+
+  <Section bg="cream" space="md" labelledby="pricing-heading" class="border-t border-hairline">
+    <div class="max-w-3xl">
+      <p class="font-body text-2xs font-semibold uppercase tracking-[0.14em] text-green">Pricing</p>
+      <h2 id="pricing-heading" class="mt-4 font-display text-2xl text-earth sm:text-3xl">
+        How much does an experience cost?
+      </h2>
+      <p class="mt-5 font-body text-base leading-relaxed text-charcoal">
+        Each experience costs {formatRand(EXPERIENCE_PRICE_PP)} per person, VAT included. It is a
+        private departure for your group only, so the smallest charge is the price of
+        {MIN_CHARGED_PARTICIPANTS} people, {formatRand(MIN_CHARGE)}. Up to {MAX_PARTICIPANTS} people
+        can join one departure. You pay in full when you book.
+      </p>
+      <table class="xp-table">
+        <caption>What a departure costs, by group size</caption>
+        <thead>
+          <tr><th scope="col">People</th><th scope="col">You pay</th><th scope="col">Each person</th></tr>
+        </thead>
+        <tbody>
+          {
+            examples.map((n) => (
+              <tr>
+                <td>{n}</td>
+                <td>{formatRand(activityCharge(n))}</td>
+                <td>{formatRand(effectivePricePp(n))}</td>
+              </tr>
+            ))
+          }
+        </tbody>
+      </table>
+      <p class="mt-5 font-body text-sm leading-relaxed text-charcoal/80">
+        A larger group books two departures. Accommodation is not included: you stay at one of the
+        reserve's lodges and book it with the lodge.
+        <a href={withBase('/accommodation')} class="underline decoration-ochre underline-offset-4">See where to stay</a>.
+      </p>
+    </div>
+  </Section>
+
+  <Section bg="cream" space="md" labelledby="bush-hospitality" class="border-t border-hairline">
+    <div class="max-w-3xl">
+      <p class="font-body text-2xs font-semibold uppercase tracking-[0.14em] text-green">
+        Optional extras
+      </p>
+      <h2 id="bush-hospitality" class="mt-4 font-display text-2xl text-earth sm:text-3xl">
+        Bush hospitality
+      </h2>
+      <p class="mt-5 font-body text-base leading-relaxed text-charcoal">
+        Round off your outing in the bush. Each extra is added to an experience and charged for
+        everyone on it.
+      </p>
+    </div>
+    <ul class="hosp-cards">
+      {hospitality.map((h) => <li><HospitalityCard item={h} /></li>)}
+    </ul>
+  </Section>
+
+  <Section bg="earth" space="md" labelledby="xp-cta-heading">
+    <div class="max-w-3xl">
+      <h2 id="xp-cta-heading" class="font-display text-3xl text-cream sm:text-4xl">
+        Ready to head out?
+      </h2>
+      <p class="mt-5 max-w-2xl font-body leading-relaxed text-cream/85">
+        Every walk is led by two qualified, armed trail guides under the Two-Man Rule. Choose a
+        date and an experience, and add any extras.
+      </p>
+      <div class="mt-8 flex flex-wrap gap-4">
+        <a href={withBase(bookHref)} class="btn btn-primary">Book Now</a>
+        <a href={withBase('/itineraries')} class="btn btn-ghost">See suggested itineraries</a>
+      </div>
+    </div>
+  </Section>
+</Layout>

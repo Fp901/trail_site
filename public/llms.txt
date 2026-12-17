@@ -1,62 +1,47 @@
-# The Rooiberg Wander
+# Rooiberg Wander
 
-> An all-inclusive 3-night / 3-day point-to-point walking safari on foot through 15,000 hectares
-> of malaria-free Big 5 mountain wilderness near Rooiberg, Limpopo, South Africa (the Waterberg),
-> about 2.5 hours from OR Tambo International Airport. Tagline: "A luxury walking safari in the
-> Waterberg".
+> Rooiberg Wander offers guided bush walks at dawn and dusk and guided game drives in RoiSan
+> Reserve, a private, malaria-free Big Five reserve of about 15,000 hectares near Rooiberg in the
+> Waterberg, Limpopo, South Africa, about 2.5 hours from OR Tambo International Airport.
+> Accommodation is not sold by Rooiberg Wander: guests stay at the reserve's lodges and book
+> their stay directly with the lodge.
 
 ## Key facts
 
-- Format: an all-inclusive, point-to-point walking expedition with private, FGASA qualified trail guides,
-  connecting three private safari lodges. You walk while your luggage and provisions are moved
-  ahead between lodges each day. Every meal is included, served family-style around the boma fire
-  with selected South African estate wines and local beers.
-- Duration: 3 nights / 3 days. No walking on the arrival day (Day 1); depart immediately after
-  the final walk on Day 4.
-- Walking: three days of 15 to 20 km each, about 55 km in total.
-- Terrain: the Groenkop and Elandsberg mountains, with deep kloofs, riverbeds and open savanna
-  plains. Grading: moderate to challenging; a good level of hiking fitness is required.
-- Malaria: 100% malaria-free.
-- Group: up to 8 guests per departure in 4 double rooms, with two FGASA qualified trail guides. Guests only
-  share a room with their own group; a guest in their own room pays a 40% single supplement.
-  The first booking on a date opens it, from 2 guests; once a date has a booking it is a
-  guaranteed departure and later bookings of 2 or more join while rooms last.
-  Taking all 4 rooms gives a group sole exclusive use of the trail and each safari lodge.
-- Start days: departures run Sunday, Monday, Thursday and Friday until 31 December 2028, while
-  guiding capacity is built up. Every weekday opens from 1 January 2029.
-- Safety: the Two-Man Rule. Two experienced, FGASA qualified trail guides accompany you at all times.
-- Wildlife: a Big 5 reserve with more than 66 mammal species (lion, leopard, elephant, buffalo,
-  cheetah, giraffe, plus wide-ranging plains game) and over 168 recorded bird species.
-- Safari lodges (characterful, established private bush lodges, each with a swimming pool, safe
-  drinking water and free WiFi): Temminck's Lodge (valley basecamp, start & end), Oukraal (bush
-  lodge, Night 2), Rustwood (mountain lodge, Night 3).
-- Route: begins and ends at Temminck's Lodge. Over Groenkop to Oukraal (Day 2); up the high
-  ridges via L-Kloof to Rustwood by way of the Welgedacht lookout, with views over Marakele
-  (Day 3); across the plains along the Sand River back to Temminck's Lodge (Day 4).
-- Price: per person sharing, for the whole 3-night trail, VAT and conservation levies included.
-  R15,900 per person in high season and R12,720 in low season for 2027 start dates; R17,172 and
-  R13,737 for 2028. High season is 1 April to 31 October, plus 15 December to 15 January. A booking
-  made 8 to 21 days before arrival gets a further 22% discount. Includes
-  accommodation, all meals with selected South African wines and beers, two experienced, FGASA qualified trail
-  guides, daily baggage transport, all conservation levies and VAT. Excludes travel to and from
-  Temminck's Lodge, personal travel insurance and gratuities.
-- Payment: full payment is due 45 days before arrival and is non-refundable thereafter. Bookings
-  made 45 or more days out pay a 50% deposit now, with the balance due at the 45-day mark.
-- Booking window: online bookings are accepted for start dates from 1 April 2027, up to 24 months
-  ahead. The trail is currently in
-  beta testing; dates before 1 April 2027 are available to family and friends by enquiry or
-  WhatsApp only, at a discount.
-- Contact: Hanlie, WhatsApp +27 82 905 8832, office hours 08h00 to 17h00.
+- Place: RoiSan Reserve, near Rooiberg in the Waterberg, Limpopo. 100% malaria-free. Mountain
+  bushveld (the Groenkop and Elandsberg mountains), shaded kloofs, grass plains along the Sand
+  River and wetlands.
+- Wildlife: more than 66 mammal species (lion, leopard, elephant, buffalo, cheetah, giraffe and
+  wide-ranging plains game) and over 168 recorded bird species.
+- Experiences: the Dawn Wander (a guided morning walk), the Dusk Wander (a guided afternoon walk
+  that ends before sunset) and a Guided Game Drive (morning or afternoon, in an open vehicle).
+- Safety: the Two-Man Rule. Every walk is led by two qualified, armed trail guides who stay with
+  the group at all times.
+- Private departures: each booking is for one group only, up to 8 people.
+- Price: R795 per person per experience, VAT included. Because every departure is private, the
+  smallest charge is the price of 4 people, R3,180. Paid in full when booking.
+- Bush hospitality (optional, added to an experience and charged for everyone on it): Bush
+  Breakfast R245 per person after the Dawn Wander; Drinks & Sundowners R195 per person and a Bush
+  Braai R395 per person after the Dusk Wander or an afternoon game drive.
+- Times follow the daylight: morning outings start between 05:30 and 06:45 depending on the
+  season, afternoon walks end before sunset.
+- Where to stay: Temminck's Lodge, Oukraal, Rustwood and a tented camp, all self-catering
+  private lodges on the reserve, each booked directly with the lodge.
+- Contact: WhatsApp +27 82 905 8832, office hours 08h00 to 17h00.
 
 ## Pages
 
-- [Home](https://rooibergwander.co.za/): what the Rooiberg Wander is, where it is, and how it works
-- [The Trail](https://rooibergwander.co.za/the-trail): the day-by-day itinerary and route map
-- [The Safari Lodges](https://rooibergwander.co.za/accommodation): Temminck's Lodge, Oukraal and Rustwood
-- [Trail Logistics, Safety & FAQ](https://rooibergwander.co.za/logistics): dining, safety, grading, malaria-free, and answers to common questions
-- [Rates & Booking](https://rooibergwander.co.za/rates): pricing, what is included, the cancellation policy, and online booking
-- [How pricing works](https://rooibergwander.co.za/how-pricing-works): a worked example of the rate, seasons and deposits
-- [Blog](https://rooibergwander.co.za/blog): articles answering common questions about walking safaris in the Waterberg
+- [Home](https://rooibergwander.co.za/): RoiSan Reserve and how Rooiberg Wander shows it to you
+- [Discover RoiSan](https://rooibergwander.co.za/discover-roisan): location, landscapes, wildlife, birding, conservation and safety
+- [Experiences](https://rooibergwander.co.za/experiences): the three guided experiences, pricing and bush hospitality
+- [The Dawn Wander](https://rooibergwander.co.za/experiences/dawn-wander): the guided morning walk
+- [The Dusk Wander](https://rooibergwander.co.za/experiences/dusk-wander): the guided afternoon walk
+- [Guided Game Drive](https://rooibergwander.co.za/experiences/game-drive): morning or afternoon drives
+- [Where to Stay](https://rooibergwander.co.za/accommodation): the reserve's lodges, booked directly with each lodge
+- [Suggested Itineraries](https://rooibergwander.co.za/itineraries): ideas for two or three nights
+- [Plan Your Visit & FAQ](https://rooibergwander.co.za/logistics): getting here, what to bring, seasons, safety and answers to common questions
+- [Book Now](https://rooibergwander.co.za/book): book an experience
+- [Journal](https://rooibergwander.co.za/blog): articles about walking and wildlife in the Waterberg
 
 ## Location
 

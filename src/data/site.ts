@@ -16,11 +16,10 @@ export const site = {
   location: 'Rooiberg, Limpopo, South Africa',
   region: 'Waterberg, Limpopo',
   terrainHa: 15000,
-  // Sitewide tagline (footer + hero + llms.txt). Catering is optional (Booking v2), so the old
-  // "Self-catering walking safari" tagline no longer describes every booking.
-  // Non-breaking space in "Big\u00A0Five": the hero caps this line at 40ch, and the natural
-  // break landed between the two words.
-  hook: 'Three days of guided walking through a private Big\u00A0Five reserve. All-inclusive.',
+  // Sitewide tagline (footer + hero + llms.txt). Experience model (Part 19): Rooiberg Wander is
+  // the guide to RoiSan Reserve, not an accommodation seller.
+  // Non-breaking space in "Big\u00A0Five": the hero caps this line at 40ch.
+  hook: 'Guided bush walks and game drives in RoiSan, a private Big\u00A0Five reserve in the Waterberg.',
 
   // Enquiries / bookings email.
   notifyEmail: 'hanlie@rooibergwander.co.za',
@@ -63,18 +62,18 @@ export const site = {
 
   // Sitewide SEO fallback description (pages pass their own per Part 8.8).
   defaultDescription:
-    'An all-inclusive walking safari in the Waterberg. A 3-night, 3-day point-to-point wilderness walking trail through 15,000 ha of malaria-free Big 5 reserve near Rooiberg, Limpopo, 2.5 hours from OR Tambo International Airport, connecting three private safari lodges.',
+    'Guided bush walks at dawn and dusk and guided game drives in RoiSan Reserve, 15,000 ha of private, malaria-free Big Five wilderness near Rooiberg in the Waterberg, Limpopo, 2.5 hours from OR Tambo.',
 
   // Social-card fallback.
   ogImage: '/images/og-default.jpg',
 } as const;
 
-// Stats bar — four items.
+// Stats bar: four items (Part 19).
 export const stats = [
-  { value: '3', label: 'Nights' },
-  { value: '3', label: 'Days Walking' },
-  { value: '3', label: 'Private Dedicated Lodges' },
-  { value: '8', label: 'Max Guests per Departure' },
+  { value: '15,000', label: 'Hectares of private reserve' },
+  { value: '2', label: 'Armed guides on every walk' },
+  { value: '8', label: 'Guests at most, your group only' },
+  { value: '2.5 h', label: 'From OR Tambo' },
 ] as const;
 
 // Prefix a root-relative path with the configured base (Astro `base`), so internal links work
@@ -87,11 +86,14 @@ export function withBase(path: string): string {
   return base + path;
 }
 
-// Primary navigation — labels verbatim from Part 8.
+// Primary navigation (Part 19.4). "Book Now" is the separate CTA in Nav and MobileMenu.
 export const nav = [
   { label: 'Home', href: '/' },
-  { label: 'The Trail', href: '/the-trail' },
-  { label: 'The Safari Lodges', href: '/accommodation' },
-  { label: 'Trail Logistics & FAQ', href: '/logistics' },
-  { label: 'Rates & Booking', href: '/rates' },
+  { label: 'Discover RoiSan', href: '/discover-roisan' },
+  { label: 'Experiences', href: '/experiences' },
+  { label: 'Where to Stay', href: '/accommodation' },
+  { label: 'Plan Your Visit', href: '/logistics' },
 ] as const;
+
+// The one booking entry point.
+export const bookHref = '/book';

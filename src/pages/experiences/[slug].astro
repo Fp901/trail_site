@@ -1,0 +1,237 @@
+---
+// One experience (/experiences/<slug>): CLAUDE.md Part 19; plan §6.4. One template, three
+// entries from experiences.ts. Times from timetable.ts (this season first, then all three), price
+// and hospitality from data. TouristTrip + Offer JSON-LD.
+//
+// Rendered on demand like every page while the holding middleware runs (output: 'server');
+// getStaticPaths serves the static demo build.
+import { Image } from 'astro:assets';
+import Layout from '../../layouts/Layout.astro';
+import Section from '../../components/Section.astro';
+import HospitalityCard from '../../components/HospitalityCard.astro';
+import { bookHref, site, withBase } from '../../data/site';
+import {
+  experiences,
+  experienceBySlug,
+  EXPERIENCE_PRICE_PP,
+  MIN_CHARGE,
+  MIN_CHARGED_PARTICIPANTS,
+  MAX_PARTICIPANTS,
+  formatRand,
+  modeLabel,
+  type Experience,
+  type Period,
+} from '../../data/experiences';
+import { experienceMedia } from '../../data/experience-media';
+import { hospitalityBySlug } from '../../data/hospitality';
+import { seasons, seasonFor, minutesBetween, type Season } from '../../data/timetable';
+import { safety, whatToBring } from '../../data/visit';
+import { webPageSchema, breadcrumbSchema, experienceTripSchema } from '../../data/schema';
+
+export function getStaticPaths() {
+  return experiences.map((e) => ({ params: { slug: e.slug } }));
+}
+
+const experience = experienceBySlug(Astro.params.slug ?? '');
+if (!experience) return Astro.rewrite('/404');
+const e: Experience = experience;
+const media = experienceMedia[e.slug];
+
+const kindKey = e.kind; // 'walk' | 'drive'
+const slotFor = (s: Season, p: Period) => (p === 'morning' ? s.morning[kindKey] : s.afternoon[kindKey]);
+// Exact duration, e.g. "3 hours" or "2 hours 45 minutes".
+const hours = (m: number) => {
+  const h = Math.floor(m / 60);
+  const min = m % 60;
+  const hPart = `${h} hour${h === 1 ? '' : 's'}`;
+  return min ? `${hPart} ${min} minutes` : hPart;
+};
+const periodLabel = (p: Period) => (p === 'morning' ? 'Morning' : 'Afternoon');
+
+// "This season", by today's date in South Africa.
+const todaySast = new Date().toLocaleDateString('en-CA', { timeZone: 'Africa/Johannesburg' });
+const current = seasonFor(todaySast);
+
+const addOns = e.hospitality.map(hospitalityBySlug).filter((h) => h !== undefined);
+
+const title = `${e.name}${e.kind === 'walk' ? ': Guided Bush Walk' : ''} in the Waterberg | Rooiberg Wander`;
+const description = `${e.summary} ${formatRand(EXPERIENCE_PRICE_PP)} per person, a private departure for your group in RoiSan Reserve, Waterberg.`;
+const minChargeText = `Private departure for one group of up to ${MAX_PARTICIPANTS}; the minimum charge is the price of ${MIN_CHARGED_PARTICIPANTS} people, ${formatRand(MIN_CHARGE)}.`;
+
+const path = `/experiences/${e.slug}`;
+const jsonLd = [
+  webPageSchema({ path, name: title, description }),
+  breadcrumbSchema([
+    { name: 'Home', path: '/' },
+    { name: 'Experiences', path: '/experiences' },
+    { name: e.name, path },
+  ]),
+  experienceTripSchema({
+    slug: e.slug,
+    name: e.name,
+    description: [e.summary, ...e.description].join(' '),
+    pricePp: EXPERIENCE_PRICE_PP,
+    minChargeText,
+  }),
+];
+---
+
+<Layout title={title} description={description} path={path} jsonLd={jsonLd}>
+  <section class="page-hero" aria-labelledby="exp-heading" data-accent={e.accent}>
+    <div class="page-hero__figure">
+      <Image
+        src={media.image}
+        alt={media.alt}
+        class="page-hero__media"
+        loading="eager"
+        fetchpriority="high"
+        widths={[640, 1024, 1600, 2000]}
+        sizes="100vw"
+      />
+      <div class="page-hero__fade" aria-hidden="true"></div>
+    </div>
+    <div class="page-hero__copy">
+      <div class="mx-auto w-full page-container px-6 md:px-8 lg:px-10">
+        <div class="max-w-3xl">
+          <p class="font-body text-2xs font-semibold uppercase tracking-[0.14em] text-green">
+            <a href={withBase('/experiences')} class="underline decoration-ochre underline-offset-4">Experiences</a>
+            <span aria-hidden="true"> · </span>{modeLabel(e)}
+          </p>
+          <h1 id="exp-heading" class="mt-4 font-display text-4xl text-earth sm:text-5xl md:text-6xl">
+            {e.name}
+          </h1>
+          <p class="mt-6 font-body text-lg leading-relaxed text-charcoal sm:text-xl">{e.summary}</p>
+          {e.description.map((p) => <p class="mt-4 font-body text-base leading-relaxed text-charcoal/85">{p}</p>)}
+          <p class="mt-8 flex flex-wrap gap-4">
+            <a href={withBase(`${bookHref}?experience=${e.slug}`)} class="btn btn-primary">Book {e.name}</a>
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <Section bg="cream" space="md" labelledby="when-heading">
+    <div class="max-w-3xl">
+      <p class="font-body text-2xs font-semibold uppercase tracking-[0.14em] text-green">Times</p>
+      <h2 id="when-heading" class="mt-4 font-display text-2xl text-earth sm:text-3xl">
+        When does it start, and how long is it?
+      </h2>
+      <ul class="mt-5 grid gap-2 font-body text-base leading-relaxed text-charcoal">
+        {
+          e.periods.map((p) => {
+            const slot = slotFor(current, p);
+            return (
+              <li>
+                <strong>{periodLabel(p)}, {current.label}:</strong> {slot.start} to {slot.end},{' '}
+                {hours(minutesBetween(slot))}.
+              </li>
+            );
+          })
+        }
+      </ul>
+      <p class="mt-4 font-body text-sm leading-relaxed text-charcoal/80">
+        Times follow the daylight: {e.kind === 'walk' ? 'walks start after first light and finish before sunset' : 'drives run in the cooler hours, finishing before dark'}.
+        Through the year:
+      </p>
+      <table class="xp-table">
+        <caption class="sr-only">{e.name} times through the year</caption>
+        <thead>
+          <tr>
+            <th scope="col">Season</th>
+            {e.periods.map((p) => <th scope="col">{periodLabel(p)}</th>)}
+          </tr>
+        </thead>
+        <tbody>
+          {
+            seasons.map((s) => (
+              <tr>
+                <th scope="row" class="font-normal">{s.label}</th>
+                {e.periods.map((p) => {
+                  const slot = slotFor(s, p);
+                  return <td>{slot.start} to {slot.end}</td>;
+                })}
+              </tr>
+            ))
+          }
+        </tbody>
+      </table>
+    </div>
+  </Section>
+
+  <Section bg="cream" space="md" labelledby="price-heading" class="border-t border-hairline">
+    <div class="max-w-3xl">
+      <p class="font-body text-2xs font-semibold uppercase tracking-[0.14em] text-green">Price</p>
+      <h2 id="price-heading" class="mt-4 font-display text-2xl text-earth sm:text-3xl">
+        {formatRand(EXPERIENCE_PRICE_PP)} per person
+      </h2>
+      <p class="mt-5 font-body text-base leading-relaxed text-charcoal">
+        VAT included. Your departure is private, for your group only, so the smallest charge is the
+        price of {MIN_CHARGED_PARTICIPANTS} people, {formatRand(MIN_CHARGE)}. Up to
+        {MAX_PARTICIPANTS} people can join.
+        <a href={withBase('/experiences#pricing-heading')} class="underline decoration-ochre underline-offset-4">How pricing works</a>.
+      </p>
+    </div>
+  </Section>
+
+  {
+    e.kind === 'walk' && (
+      <Section bg="cream" space="md" labelledby="safety-heading" class="border-t border-hairline">
+        <div class="max-w-3xl">
+          <div class="logblock logblock--safety">
+            <p class="logblock__kicker">Safety</p>
+            <h2 id="safety-heading" class="logblock__title">{safety.title}</h2>
+            <p class="logblock__body">{safety.body}</p>
+          </div>
+        </div>
+      </Section>
+    )
+  }
+
+  <Section bg="cream" space="md" labelledby="who-heading" class="border-t border-hairline">
+    <div class="max-w-3xl">
+      <h2 id="who-heading" class="font-display text-2xl text-earth sm:text-3xl">
+        Who can take part?
+      </h2>
+      {/* PLACEHOLDER (plan §13, OPEN 7): minimum age, fitness and child pricing are not yet set. */}
+      <p class="mt-5 font-body text-base leading-relaxed text-charcoal">
+        {e.fitness ?? 'Age and fitness guidance for this experience is being finalised.'} If you have
+        a question about who in your group can join, <a href={site.contact.whatsappUrl} target="_blank" rel="noopener" class="underline decoration-ochre underline-offset-4">ask us on WhatsApp<span class="sr-only"> (opens in a new tab)</span></a>.
+      </p>
+      <h2 class="mt-10 font-display text-2xl text-earth sm:text-3xl">What to bring</h2>
+      <ul class="mt-5 grid gap-x-8 gap-y-3 sm:grid-cols-2">
+        {whatToBring.map((item) => <li class="border-l-2 border-ochre pl-3 font-body text-charcoal/90">{item}</li>)}
+      </ul>
+    </div>
+  </Section>
+
+  {
+    addOns.length > 0 && (
+      <Section bg="cream" space="md" labelledby="addons-heading" class="border-t border-hairline">
+        <div class="max-w-3xl">
+          <p class="font-body text-2xs font-semibold uppercase tracking-[0.14em] text-green">Optional extras</p>
+          <h2 id="addons-heading" class="mt-4 font-display text-2xl text-earth sm:text-3xl">
+            Add bush hospitality
+          </h2>
+        </div>
+        <ul class="hosp-cards">
+          {addOns.map((h) => <li><HospitalityCard item={h} /></li>)}
+        </ul>
+      </Section>
+    )
+  }
+
+  <Section bg="earth" space="md" labelledby="exp-cta-heading">
+    <div class="max-w-3xl">
+      <h2 id="exp-cta-heading" class="font-display text-3xl text-cream sm:text-4xl">
+        Book {e.name}
+      </h2>
+      <p class="mt-5 max-w-2xl font-body leading-relaxed text-cream/85">
+        Choose your date and group size, and add any extras.
+      </p>
+      <div class="mt-8 flex flex-wrap gap-4">
+        <a href={withBase(`${bookHref}?experience=${e.slug}`)} class="btn btn-primary">Book Now</a>
+        <a href={withBase('/experiences')} class="btn btn-ghost">See all experiences</a>
+      </div>
+    </div>
+  </Section>
+</Layout>

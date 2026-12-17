@@ -1,167 +1,68 @@
 ---
-// Home (/) — Part 8.1. Restructured to tease and sell; detail lives on the dedicated pages
-// (safety + FAQ on /logistics, pricing + inclusions on /rates). Flow: hero → facts/beta →
-// statement band → intro → how it works → lodges → testimonials → review → book. The statement
-// band now runs BEFORE the intro (moved up per the approved wireframe), not after it.
+// Home (/): experience model, CLAUDE.md Part 19; plan §6.1. Destination first: RoiSan Reserve,
+// then Rooiberg Wander as the way to experience it. Flow: hero → stats → trust strip → intro →
+// experiences (walks first) → landscape band → bush hospitality → lodges → itineraries → book.
+// Prices render from data only.
 import { Image } from 'astro:assets';
 import Layout from '../layouts/Layout.astro';
 import Section from '../components/Section.astro';
 import Hero from '../components/Hero.astro';
 import StatsBar from '../components/StatsBar.astro';
+import ExperienceCard from '../components/ExperienceCard.astro';
+import HospitalityCard from '../components/HospitalityCard.astro';
 import Testimonials from '../components/Testimonials.astro';
 import GoogleReview from '../components/GoogleReview.astro';
-import { withBase } from '../data/site';
-import { BOOKING_OPEN_DISPLAY, BETA_OPEN_DISPLAY } from '../data/rates';
-import { SPLIT_THRESHOLD_DAYS, BALANCE_LEAD_DAYS } from '../lib/pricing';
-import { sanctuaries } from '../data/sanctuaries';
+import { bookHref, site, withBase } from '../data/site';
+import { experiences } from '../data/experiences';
+import { hospitality } from '../data/hospitality';
+import { publishedPartners } from '../data/partners';
+import { itineraries } from '../data/itineraries';
+import { wildlifeCounts } from '../data/wildlife';
 import heroImage from '../assets/images/hero-rooiberg-mountains-sunset.jpg';
-// The statement band closes the day, so it shows one: Rustwood lit up at dusk. It used to be a
-// mountain panorama that read as a second copy of the hero.
-import bandPhoto from '../assets/images/rustwood-pool-dusk-band.jpg';
+import bandPhoto from '../assets/images/rustwood-view.jpg';
 import introPhoto from '../assets/images/walking-route-3.jpg';
-import {
-  organizationSchema,
-  webPageSchema,
-  breadcrumbSchema,
-  touristTripSchema,
-} from '../data/schema';
+import { organizationSchema, webPageSchema, breadcrumbSchema, touristDestinationSchema } from '../data/schema';
 
-const title = 'Rooiberg Wander | All-inclusive Big 5 walking safari';
-const description =
-  'An all-inclusive walking safari in the Waterberg. 3 nights and 3 days on foot through 15,000 ha of malaria-free Big 5 reserve near Rooiberg, Limpopo, 2.5 hours from OR Tambo International Airport, connecting three private safari lodges.';
+const title = 'Rooiberg Wander | Guided Walks in RoiSan Reserve, Waterberg';
+const description = site.defaultDescription;
 
 const jsonLd = [
   organizationSchema,
   webPageSchema({ path: '/', name: title, description }),
   breadcrumbSchema([{ name: 'Home', path: '/' }]),
-  touristTripSchema,
+  touristDestinationSchema,
 ];
 
-// Trust-signal band (below the hero). Kept short; the "Why walk" section below covers the detail.
-const trustSignals = ['Malaria-Free', 'FGASA Qualified Trail Guides', '2.5 hours from OR Tambo Intl Airport'];
+const trustSignals = ['100% malaria-free', 'FGASA qualified trail guides', 'Private departures for your group'];
 
-// How the trail works — four plain steps.
-const steps = [
-  {
-    n: '1',
-    title: 'Choose your dates and book',
-    text: `Pick a start date and pay securely online. Full payment is due ${BALANCE_LEAD_DAYS} days before arrival; a 50% deposit holds dates booked ${SPLIT_THRESHOLD_DAYS} or more days ahead.`,
-  },
-  {
-    n: '2',
-    title: "Arrive at Temminck's Lodge on start day",
-    text: 'Park securely, unpack, register and meet your two FGASA qualified guides. Guests settled in before 16h00 can walk to Matopo Lookout Point for sundowners. There is no walking schedule on the arrival day.',
-  },
-  {
-    n: '3',
-    title: 'Walk from lodge to lodge',
-    text: 'Three walking days of 15 to 20 km, sleeping at a different lodge each night. Your bags travel ahead.',
-  },
-  {
-    n: '4',
-    title: 'Finish and head home',
-    text: "After the final morning walk, arrive at Temminck's Lodge, freshen up, collect your car or meet your shuttle, and drive home.",
-  },
-];
-
-// Lodge teasers (image-led) from the shared sanctuaries data.
-const lodgeContext: Record<string, string> = {
-  rotavi: 'Night 1',
-  oukraal: 'Night 2',
-  rustwood: 'Night 3',
-};
-
-// Two of the three roles already end in the night ("The Bush Lodge · Night 2"), which the card's
-// own marker states directly above. Drop the trailing night here so the teaser does not say it
-// twice; /accommodation keeps the full role, where there is no marker to duplicate.
-const teaserRole = (role: string) => role.replace(/\s*·\s*Night \d+$/, '');
-
-// Temminck's Lodge is keyed 'rotavi' in the data (its former name); /accommodation carries
-// #temmincks as a readable second anchor, so link to that where it exists.
-const anchorAlias: Record<string, string> = { rotavi: 'temmincks' };
-const anchorFor = (id: string) => anchorAlias[id] ?? id;
+// Walks first: walking is what sets RoiSan apart (plan §6.1).
+const ordered = [...experiences].sort((a, b) => (a.kind === b.kind ? 0 : a.kind === 'walk' ? -1 : 1));
+const lodges = publishedPartners();
 ---
 
-<Layout
-  title={title}
-  description={description}
-  path="/"
-  navOverHero={true}
-  jsonLd={jsonLd}
->
-  <Hero
-    image={heroImage}
-    imageAlt="Golden-hour light over the Waterberg mountain range, Limpopo."
-  />
+<Layout title={title} description={description} path="/" navOverHero={true} jsonLd={jsonLd}>
+  <Hero image={heroImage} imageAlt="Golden-hour light over the Waterberg mountains of RoiSan Reserve, Limpopo." />
   <StatsBar />
 
-  {/* Trust signals close the same dark band the stats open, so the two read as ONE metadata block
-      rather than two stacked ones competing under the hero. */}
   <div class="trust-bar">
     <ul class="trust-bar__list">
       {trustSignals.map((s) => <li>{s}</li>)}
     </ul>
   </div>
 
-  {/* Beta notice, demoted to a slim one-line bar. It previously sat in a full section with its own
-      primary + secondary buttons, which put four CTAs above the first content section and let the
-      banner outcompete the hero's own call to action. The information stays; the buttons go, because
-      the hero already routes to /rates and the enquiry path is reachable from there. */}
-  <div class="launch-bar">
-    <p class="launch-bar__text">
-      <strong>We're in beta.</strong> Online booking opens for start dates from {BOOKING_OPEN_DISPLAY}.
-      Earlier dates are available to family and friends at a discount from {BETA_OPEN_DISPLAY}, by
-      enquiry or WhatsApp.
-    </p>
-  </div>
-
-  {/* Statement band — dark visual break; one factual line over an atmospheric image. Moved up to
-      run right after the facts/beta strip, before the intro copy, per the approved wireframe —
-      keeps the page visually led coming off the hero instead of opening the first content
-      section on plain text. */}
-  <section class="statement-band" aria-label="About the trail">
-    <Image
-      class="statement-band__img"
-      src={bandPhoto}
-      alt="Rustwood at dusk: the lodge lit up behind its shade sails, a fire burning, and the pool catching the last light over the Waterberg."
-      widths={[768, 1280, 1920, 2560, 3024]}
-      sizes="100vw"
-      loading="lazy"
-    />
-    <div class="statement-band__scrim"></div>
-    <div class="statement-band__inner">
-      {/* 9 words. Was 21, which read as an over-long kicker set in display type and pushed the
-          band to six lines at 390px. It also carried the site's only mention of "RoiSan", an
-          entity name that appears nowhere else and is never explained. */}
-      {/* Sentence case, like every other display line on the site. Capitals here are the small
-          label register only — eyebrows, table heads, the stats bar, the day markers — and all
-          25 of them sit at --text-sm or below. Set in caps this one line would be the only
-          uppercase element on the site above that, by three type steps. */}
-      <p class="statement-band__text">Every day ends somewhere new.</p>
-    </div>
-  </section>
-
-  {/* Intro — short and factual. Detail lives on /the-trail. Paired with a supporting photo per
-      the approved wireframe: it sits between the two paragraphs on mobile, and becomes a
-      right-hand column spanning the full text height at desktop — this copy had no photo at
-      all before. */}
-  <Section bg="cream" labelledby="promise-heading">
+  <Section bg="cream" labelledby="intro-heading">
     <div class="home-intro max-w-none">
       <p class="home-intro__eyebrow font-body text-2xs font-semibold uppercase tracking-[0.14em] text-green">
-        The unpack-and-walk trail
+        RoiSan Reserve · Waterberg
       </p>
-      <h2
-        id="promise-heading"
-        class="home-intro__head mt-4 font-display text-3xl text-earth sm:text-4xl md:text-5xl"
-      >
-        A three-day walking safari in the Waterberg
+      <h2 id="intro-heading" class="home-intro__head mt-4 font-display text-3xl text-earth sm:text-4xl md:text-5xl">
+        A private Big Five wilderness, on foot
       </h2>
       <p class="home-intro__p1 mt-6 max-w-2xl font-body text-lg leading-relaxed text-charcoal sm:text-xl">
-        Rooiberg Wander is a 3-night, 3-day all-inclusive walking trail, crossed on
-        foot across a Big 5 reserve near
-        Rooiberg in Limpopo, located just 2.5 hours from OR Tambo International Airport.
-        Accommodation consists of characterful, established private bush lodges with a minimum
-        booking size for 2 persons. Dining is relaxed and generous, with fresh, seasonal dishes inspired by the flavours of the Bushveld. Meals are served family-style around the boma fire, accompanied by a selection of South African estate wines and local beers.
+        RoiSan is around {site.terrainHa.toLocaleString('en-US')} hectares of mountain bushveld,
+        kloofs, plains and wetlands near Rooiberg in the Waterberg, about 2.5 hours from OR Tambo
+        International Airport. It holds more than {wildlifeCounts.mammals} mammal and
+        {wildlifeCounts.birds} bird species, and it is 100% malaria-free.
       </p>
       <div class="home-intro__media">
         <Image
@@ -174,83 +75,91 @@ const anchorFor = (id: string) => anchorAlias[id] ?? id;
         />
       </div>
       <p class="home-intro__p2 mt-5 max-w-2xl font-body text-base leading-relaxed text-charcoal/85">
-        You walk 15 to 20 km per day from one lodge to the next while your luggage and
-        provisions are moved ahead each day. Exclusive: take the whole trail exclusively by booking
-        out all 8 spots, so that the trail and each lodge are reserved solely for your group.
+        Rooiberg Wander is your guide to it. Walk out at dawn or dusk with two qualified trail
+        guides, or take a guided game drive, as a private departure for your own group. Stay at one
+        of the reserve's lodges and add your experiences to the days you are here.
       </p>
       <p class="home-intro__cta mt-10">
-        <a href={withBase('/rates')} class="btn btn-primary">View rates and book the trail</a>
+        <a href={withBase('/discover-roisan')} class="btn btn-secondary">Discover RoiSan</a>
       </p>
     </div>
   </Section>
 
-  {/* How it works — four steps. */}
-  <Section bg="cream" space="md" labelledby="how-heading" class="border-t border-hairline">
+  <Section bg="cream" space="md" labelledby="xp-heading" class="border-t border-hairline">
     <div class="max-w-3xl">
-      <p class="font-body text-2xs font-semibold uppercase tracking-[0.14em] text-green">
-        Step by step
-      </p>
-      <h2 id="how-heading" class="mt-4 font-display text-2xl text-earth sm:text-3xl md:text-4xl">
-        How the trail works
+      <p class="font-body text-2xs font-semibold uppercase tracking-[0.14em] text-green">Experiences</p>
+      <h2 id="xp-heading" class="mt-4 font-display text-2xl text-earth sm:text-3xl md:text-4xl">
+        Walk the reserve, or drive it
       </h2>
     </div>
-    <ol class="howit">
-      {
-        steps.map((s) => (
-          <li class="howit__step">
-            <span class="howit__num" aria-hidden="true">{s.n}</span>
-            <h3 class="howit__title">{s.title}</h3>
-            <p class="howit__text">{s.text}</p>
-          </li>
-        ))
-      }
-    </ol>
+    <ul class="xp-cards">
+      {ordered.map((e) => <li><ExperienceCard experience={e} /></li>)}
+    </ul>
     <p class="mt-10">
-      <a href={withBase('/the-trail')} class="btn btn-secondary">See the full day-by-day trail</a>
+      <a href={withBase('/experiences')} class="btn btn-secondary">See all experiences and prices</a>
     </p>
   </Section>
 
-  {/* The lodges — image-led teasers into /accommodation. */}
+  <section class="statement-band" aria-label="The reserve">
+    <Image
+      class="statement-band__img"
+      src={bandPhoto}
+      alt="The view across the Waterberg hills at sunset."
+      widths={[768, 1280, 1920, 2560, 3024]}
+      sizes="100vw"
+      loading="lazy"
+    />
+    <div class="statement-band__scrim"></div>
+    <div class="statement-band__inner">
+      <p class="statement-band__text">Wander deeper.</p>
+    </div>
+  </section>
+
+  <Section bg="cream" space="md" labelledby="hosp-heading">
+    <div class="max-w-3xl">
+      <p class="font-body text-2xs font-semibold uppercase tracking-[0.14em] text-green">Bush hospitality</p>
+      <h2 id="hosp-heading" class="mt-4 font-display text-2xl text-earth sm:text-3xl md:text-4xl">
+        Breakfast, sundowners or a fire
+      </h2>
+      <p class="mt-5 font-body text-base leading-relaxed text-charcoal/85">
+        Optional extras to round off your outing in the bush.
+      </p>
+    </div>
+    <ul class="hosp-cards">
+      {hospitality.map((h) => <li><HospitalityCard item={h} /></li>)}
+    </ul>
+  </Section>
+
   <Section bg="cream" space="md" labelledby="lodges-heading" class="border-t border-hairline">
     <div class="max-w-3xl">
-      <p class="font-body text-2xs font-semibold uppercase tracking-[0.14em] text-green">
-        Where you sleep
-      </p>
+      <p class="font-body text-2xs font-semibold uppercase tracking-[0.14em] text-green">Where to stay</p>
       <h2 id="lodges-heading" class="mt-4 font-display text-2xl text-earth sm:text-3xl md:text-4xl">
-        Three private safari lodges
+        Stay at a lodge on the reserve
       </h2>
+      <p class="mt-5 font-body text-base leading-relaxed text-charcoal/85">
+        Private, self-catering lodges, each booked directly with the lodge.
+      </p>
     </div>
-    <ul class="home-lodges">
+    <ul class="home-lodges home-lodges--four">
       {
-        sanctuaries.map((s) => (
+        lodges.map((p) => (
           <li>
-            {/* Deep-links to the lodge's own section rather than the top of /accommodation.
-                alt="" is deliberate: the image is decorative HERE because the anchor's own text
-                already names the lodge and its role. With the real alt in place the link's
-                accessible name ran to ~170 characters, opening with a scene description before
-                ever saying which lodge it went to. The full alt still ships on /accommodation,
-                where the image is the content rather than a thumbnail. */}
-            <a
-              href={withBase(`/accommodation#${anchorFor(s.id)}`)}
-              class="home-lodge"
-              data-accent={s.accentVar.replace('--color-', '')}
-            >
+            <a href={withBase(`/accommodation#${p.slug}`)} class="home-lodge" data-accent="ochre">
               <div class="home-lodge__media">
-                {s.heroImage && (
+                {p.image && (
                   <Image
-                    src={s.heroImage}
+                    src={p.image}
                     alt=""
                     class="home-lodge__img"
                     widths={[400, 600, 800]}
-                    sizes="(min-width: 640px) 33vw, 78vw"
+                    sizes="(min-width: 640px) 25vw, 78vw"
                     loading="lazy"
                   />
                 )}
-                <p class="home-lodge__context">{lodgeContext[s.id]}</p>
+                {p.placeholder && <p class="home-lodge__context">Photo to follow</p>}
               </div>
               <div class="home-lodge__body">
-                <h3 class="home-lodge__name">{s.name}</h3>
-                <p class="home-lodge__role">{teaserRole(s.role)}</p>
+                <h3 class="home-lodge__name">{p.name}</h3>
               </div>
             </a>
           </li>
@@ -258,28 +167,45 @@ const anchorFor = (id: string) => anchorAlias[id] ?? id;
       }
     </ul>
     <p class="mt-10">
-      <a href={withBase('/accommodation')} class="btn btn-secondary">See the lodges</a>
+      <a href={withBase('/accommodation')} class="btn btn-secondary">See where to stay</a>
     </p>
   </Section>
 
-  {/* Testimonials — renders only when real reviews exist. */}
-  <Testimonials />
+  <Section bg="cream" space="md" labelledby="itin-heading" class="border-t border-hairline">
+    <div class="max-w-3xl">
+      <p class="font-body text-2xs font-semibold uppercase tracking-[0.14em] text-green">Plan your days</p>
+      <h2 id="itin-heading" class="mt-4 font-display text-2xl text-earth sm:text-3xl md:text-4xl">
+        Suggested itineraries
+      </h2>
+      <ul class="mt-6 grid gap-4">
+        {
+          itineraries.map((it) => (
+            <li class="border-l-2 border-ochre pl-4">
+              <a href={withBase(`/itineraries#${it.slug}`)} class="font-display text-xl text-earth underline decoration-ochre/60 underline-offset-4 hover:decoration-ochre">
+                {it.name}
+              </a>
+              <p class="mt-1 font-body text-base text-charcoal/85">{it.summary}</p>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </Section>
 
-  {/* Google review — renders only when the Google Business Profile link is set. */}
+  <Testimonials />
   <GoogleReview />
 
-  {/* Final CTA. */}
   <Section bg="earth" space="md" labelledby="cta-heading">
     <div class="max-w-3xl">
-      <h2 id="cta-heading" class="font-display text-3xl text-cream sm:text-4xl">
-        Ready to walk the Rooiberg Wander?
-      </h2>
+      <h2 id="cta-heading" class="font-display text-3xl text-cream sm:text-4xl">Ready to wander?</h2>
       <p class="mt-5 max-w-2xl font-body leading-relaxed text-cream/85">
-        Check available dates and book online, or explore the full day-by-day itinerary first.
+        Choose your experience and date, or message us and we will help you plan.
       </p>
       <div class="mt-8 flex flex-wrap gap-4">
-        <a href={withBase('/rates')} class="btn btn-primary">Check dates and book</a>
-        <a href={withBase('/the-trail')} class="btn btn-ghost">See the trail</a>
+        <a href={withBase(bookHref)} class="btn btn-primary">Book Now</a>
+        <a href={site.contact.whatsappUrl} target="_blank" rel="noopener" class="btn btn-ghost">
+          WhatsApp us<span class="sr-only"> (opens in a new tab)</span>
+        </a>
       </div>
     </div>
   </Section>

@@ -5,7 +5,7 @@
 // (Part 14: proceed with a labelled placeholder for missing images).
 import { Image } from 'astro:assets';
 import type { ImageMetadata } from 'astro';
-import { site, withBase } from '../data/site';
+import { bookHref, site, withBase } from '../data/site';
 
 interface Props {
   image?: ImageMetadata;
@@ -37,12 +37,12 @@ const { image, imageAlt = '' } = Astro.props;
   <div class="hero__scrim"></div>
 
   <div class="hero__content mx-auto w-full page-container px-6 md:px-8 lg:px-10 pb-12 sm:pb-20">
-    <p class="hero__overline">Malaria-free Big 5 reserve · Rooiberg, Limpopo</p>
-    <h1 class="hero__title">Three&nbsp;Days. The Big&nbsp;Five. On&nbsp;Foot.</h1>
+    <p class="hero__overline">RoiSan Reserve · Waterberg, Limpopo · Malaria-free</p>
+    <h1 class="hero__title">Discover RoiSan. Wander&nbsp;deeper.</h1>
     <p class="hero__hook">{site.hook}</p>
     <div class="hero__actions">
-      <a href={withBase('/rates')} class="btn btn-primary">Rates &amp; Booking</a>
-      <a href={withBase('/the-trail')} class="btn btn-ghost">Explore the trail</a>
+      <a href={withBase(bookHref)} class="btn btn-primary">Book an experience</a>
+      <a href={withBase('/discover-roisan')} class="btn btn-ghost">Discover RoiSan</a>
     </div>
   </div>
 </section>

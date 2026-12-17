@@ -1,0 +1,55 @@
+---
+// PartnerCard: one partner lodge in the Where to Stay directory (Part 19; plan §6.5).
+// Rooiberg Wander does not sell stays: the card carries an outbound link to the lodge's own
+// booking site (new tab, ?ref= tag), or a quiet "coming soon" line while the URL is missing,
+// never a dead link. No rates, rooms or availability. A placeholder profile is labelled as one.
+import { Image } from 'astro:assets';
+import { partnerBookingHref, type Partner } from '../data/partners';
+
+interface Props {
+  partner: Partner;
+  headingLevel?: 'h2' | 'h3';
+}
+const { partner: p, headingLevel = 'h2' } = Astro.props;
+const href = partnerBookingHref(p);
+const Heading = headingLevel;
+---
+
+<article class="partner-card" id={p.slug}>
+  {
+    p.image && (
+      <div class="home-lodge__media">
+        <Image
+          src={p.image}
+          alt={p.alt}
+          class="home-lodge__img"
+          widths={[400, 600, 800, 1200]}
+          sizes="(min-width: 768px) 50vw, 100vw"
+          loading="lazy"
+        />
+        {p.placeholder && <p class="home-lodge__context">Placeholder · photo to follow</p>}
+      </div>
+    )
+  }
+  <div class="partner-card__body">
+    <Heading class="home-lodge__name">{p.name}</Heading>
+    <p class="partner-card__profile">{p.profile}</p>
+    {
+      href ? (
+        <p class="partner-card__cta">
+          <a
+            href={href}
+            target="_blank"
+            rel="noopener"
+            class="btn btn-secondary"
+            data-lodge-click={p.slug}
+          >
+            Visit {p.name} to book<span class="sr-only"> (opens in a new tab)</span>
+          </a>
+        </p>
+      ) : (
+        <p class="partner-card__pending">Booking link coming soon</p>
+      )
+    }
+  </div>
+</article>

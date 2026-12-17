@@ -10,6 +10,42 @@ marked done. Dates are the working dates.
 
 ---
 
+## Experience model, Phase 1a: content and structure — 2026-12-17
+
+The site's pages now describe the experience model (CLAUDE.md Part 19). Production still serves
+the holding pages; Vercel preview deployments show the new site.
+
+- **Chrome:** nav Home · Discover RoiSan · Experiences · Where to Stay · Plan Your Visit, with a
+  "Book Now" button (`bookHref`, `/book`); new hook, default description and stats; the footer's
+  Blog link is now "Journal".
+- **New pages:** `/discover-roisan` (location, landscapes, wildlife from `wildlife.ts`,
+  conservation, Two-Man Rule; the regional map is a labelled placeholder), `/experiences` (cards,
+  how pricing works with the example table, `#bush-hospitality`), `/experiences/[slug]` (one
+  template: this season's times and the year's table from `timetable.ts`, price, safety, extras),
+  `/itineraries`, and `/book` (an enquiry page with WhatsApp until the Phase 1b booking engine;
+  `?experience=` and `?itinerary=` prefill the message from known names only).
+- **Rewritten, same URLs:** `/` (destination first, walks first), `/accommodation` (Where to Stay:
+  four partner cards with outbound links, "booking link coming soon" until URLs arrive, Tented
+  Camp as a labelled placeholder with a stand-in photo), `/logistics` (Plan Your Visit: safety,
+  getting here, what to bring, seasons, new FAQs from `src/data/visit.ts`), `/blog` titled Journal.
+- **Components:** `ExperienceCard`, `HospitalityCard`, `PartnerCard` on the original card styles
+  and tokens; `FaqAccordion` takes an `items` prop. Experience photos live in
+  `src/data/experience-media.ts` so the data files stay importable by the check scripts.
+- **Retired:** `/the-trail`, `/rates`, `/how-pricing-works` and `/sadc-slackpacking` are deleted and
+  301 to `/experiences`, `/book`, `/experiences` and `/`. The old booking engine (BookingWidget,
+  createCheckout, the pre-trip and trip-info pages, the trail emails and crons) can no longer be
+  reached from a public page and is removed with Phase 1b.
+- **Schema:** `TouristDestination` (RoiSan), `TouristTrip` + `Offer` per experience,
+  `LodgingBusiness` per lodge (not for a placeholder); the trail `TouristTrip` is gone.
+- **`llms.txt`** rewritten for the experience model.
+- **`scripts/verify-surfaces.mjs`** rewritten: no public page or component quotes an experience
+  or extras price as a literal (probe-tested), the pricing pages read the constants, accommodation
+  is never priced, the retired pages stay deleted and redirected and are linked from nowhere, and
+  `llms.txt` states the current figures.
+- **Still open:** privacy page wording (with Phase 1b, when the booking data changes), the marketing
+  facts pack and brand skill (before `MARKETING_LIVE`), ages and fitness, cancellations and
+  weather, levies, lodge booking URLs, Tented Camp details, the regional map.
+
 ## Experience model, Phase 0: data and checks — 2026-12-17
 
 Foundations for the experience-only rebuild (CLAUDE.md Part 19, `docs/plans/experience-only-build-plan.md`).

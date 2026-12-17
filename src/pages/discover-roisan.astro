@@ -1,0 +1,200 @@
+---
+// Discover RoiSan (/discover-roisan): CLAUDE.md Part 19; plan §6.2. The destination page: where
+// the reserve is, its landscapes, its wildlife (wildlife.ts, carried over from the retired trail
+// page, which keeps the most-cited facts), conservation and safety. TouristDestination JSON-LD.
+// No live maps (Part 1): the regional map is a labelled placeholder until an approved one exists.
+import { Image } from 'astro:assets';
+import Layout from '../layouts/Layout.astro';
+import Section from '../components/Section.astro';
+import PageHero from '../components/PageHero.astro';
+import { bookHref, site, withBase } from '../data/site';
+import { wildlifeGroups, birdingHighlights, wildlifeCounts } from '../data/wildlife';
+import { safety } from '../data/visit';
+import { webPageSchema, breadcrumbSchema, touristDestinationSchema } from '../data/schema';
+import headerImg from '../assets/images/hero-rooiberg-mountains-sunset.jpg';
+import hideView from '../assets/images/lodges/oukraal-hide-view.jpg';
+
+const title = 'Discover RoiSan Reserve, Waterberg | Rooiberg Wander';
+const description = `RoiSan Reserve: ${site.terrainHa.toLocaleString('en-US')} ha of private, malaria-free Big Five wilderness near Rooiberg in the Waterberg, with ${wildlifeCounts.mammals} mammal and ${wildlifeCounts.birds} bird species, 2.5 hours from OR Tambo.`;
+
+const jsonLd = [
+  webPageSchema({ path: '/discover-roisan', name: title, description }),
+  breadcrumbSchema([
+    { name: 'Home', path: '/' },
+    { name: 'Discover RoiSan', path: '/discover-roisan' },
+  ]),
+  touristDestinationSchema,
+];
+
+const landscapes = [
+  {
+    name: 'Mountain bushveld',
+    text: 'The Groenkop and Elandsberg mountains rise over the reserve, with rocky slopes, open ridges and long views to the Marakele range.',
+  },
+  {
+    name: 'Kloofs and ravines',
+    text: 'Deep, shaded kloofs cut through the mountains, cool in the heat of the day and full of birdlife.',
+  },
+  {
+    name: 'Plains and wetlands',
+    text: 'Below the mountains the land opens into grass plains along the Sand River, with wetlands where game gathers to drink.',
+  },
+];
+---
+
+<Layout title={title} description={description} path="/discover-roisan" jsonLd={jsonLd}>
+  <PageHero
+    image={headerImg}
+    imageAlt="Golden-hour light over the Waterberg mountains of RoiSan Reserve, Limpopo."
+    labelledby="discover-heading"
+  >
+    <div class="max-w-3xl">
+      <p class="font-body text-2xs font-semibold uppercase tracking-[0.14em] text-green">
+        Discover RoiSan · Waterberg, Limpopo
+      </p>
+      <h1 id="discover-heading" class="mt-4 font-display text-4xl text-earth sm:text-5xl md:text-6xl">
+        RoiSan Reserve
+      </h1>
+      <p class="mt-6 font-body text-lg leading-relaxed text-charcoal sm:text-xl">
+        RoiSan is around {site.terrainHa.toLocaleString('en-US')} hectares of private, malaria-free
+        Big Five wilderness near Rooiberg in the Waterberg. Rooiberg Wander is how you experience
+        it: on foot with two trail guides, or on a guided game drive.
+      </p>
+    </div>
+  </PageHero>
+
+  <Section bg="cream" space="md" labelledby="where-heading">
+    <div class="max-w-3xl">
+      <p class="font-body text-2xs font-semibold uppercase tracking-[0.14em] text-green">Location</p>
+      <h2 id="where-heading" class="mt-4 font-display text-2xl text-earth sm:text-3xl">
+        Where is RoiSan Reserve?
+      </h2>
+      <p class="mt-5 font-body text-base leading-relaxed text-charcoal">
+        RoiSan lies near the village of Rooiberg in the Waterberg, Limpopo, about 2.5 hours by road
+        from OR Tambo International Airport. It is 100% malaria-free, so you can visit in any season.
+      </p>
+      {/* PLACEHOLDER (plan §6.2, open): a static regional map (SVG or optimised image, no live map)
+          once its accuracy is approved. */}
+      <div class="mt-8 rounded-2xl border border-dashed border-ochre/60 bg-ochre/5 p-6">
+        <p class="font-body text-sm text-charcoal/80">
+          A map of the reserve and the drive from Johannesburg and Pretoria is on its way.
+          <a href={withBase('/logistics')} class="underline decoration-ochre underline-offset-4">See how to get here</a>.
+        </p>
+      </div>
+    </div>
+  </Section>
+
+  <figure class="media-band">
+    <Image
+      src={hideView}
+      alt="The view from a hide over a wetland in the bushveld of RoiSan Reserve."
+      widths={[768, 1280, 1920]}
+      sizes="100vw"
+      loading="lazy"
+    />
+  </figure>
+
+  <Section bg="cream" space="md" labelledby="land-heading">
+    <div class="max-w-3xl">
+      <p class="font-body text-2xs font-semibold uppercase tracking-[0.14em] text-green">Landscapes</p>
+      <h2 id="land-heading" class="mt-4 font-display text-2xl text-earth sm:text-3xl">
+        What is the land like?
+      </h2>
+    </div>
+    <div class="mt-8 grid gap-6 md:grid-cols-3">
+      {
+        landscapes.map((l) => (
+          <article class="wildlife-card">
+            <h3 class="wildlife-card__title">{l.name}</h3>
+            <p class="wildlife-card__blurb">{l.text}</p>
+          </article>
+        ))
+      }
+    </div>
+  </Section>
+
+  <Section bg="cream" space="md" labelledby="wildlife-heading" class="border-t border-hairline">
+    <div class="max-w-3xl">
+      <p class="font-body text-2xs font-semibold uppercase tracking-[0.14em] text-green">
+        Wildlife &amp; birding
+      </p>
+      <h2 id="wildlife-heading" class="mt-4 font-display text-2xl text-earth sm:text-3xl">
+        What animals live on the reserve?
+      </h2>
+      <p class="mt-5 font-body text-base leading-relaxed text-charcoal/85">
+        More than {wildlifeCounts.mammals} mammal species and over {wildlifeCounts.birds} recorded
+        birds, from lion, leopard, elephant and buffalo to a wide spread of plains game.
+      </p>
+    </div>
+
+    <div class="mt-10 grid gap-6 sm:grid-cols-2">
+      {
+        wildlifeGroups.map((g) => (
+          <article class="wildlife-card">
+            <h3 class="wildlife-card__title">{g.title}</h3>
+            <p class="wildlife-card__blurb">{g.blurb}</p>
+            <ul class="wildlife-card__list">
+              {g.species.map((s) => (
+                <li>{s}</li>
+              ))}
+            </ul>
+          </article>
+        ))
+      }
+    </div>
+
+    <div class="mt-6 max-w-3xl">
+      <article class="wildlife-card">
+        <h3 class="wildlife-card__title">Birding highlights</h3>
+        <p class="wildlife-card__blurb">
+          More than {wildlifeCounts.birds} bird species have been recorded on the reserve. A few of
+          the showy, sought-after ones:
+        </p>
+        <ul class="wildlife-card__list wildlife-card__list--wide">
+          {birdingHighlights.map((b) => <li>{b}</li>)}
+        </ul>
+      </article>
+      <p class="mt-5 font-body text-base italic text-charcoal/75">
+        Full bird, mammal and tree species lists are available on request. Sightings are wild and
+        never guaranteed.
+      </p>
+    </div>
+  </Section>
+
+  <Section bg="cream" space="md" labelledby="conservation-heading" class="border-t border-hairline">
+    <div class="max-w-3xl">
+      <p class="font-body text-2xs font-semibold uppercase tracking-[0.14em] text-green">Conservation</p>
+      <h2 id="conservation-heading" class="mt-4 font-display text-2xl text-earth sm:text-3xl">
+        Who looks after the reserve?
+      </h2>
+      <p class="mt-5 font-body text-base leading-relaxed text-charcoal">
+        RoiSan Reserve manages the land, with anti-poaching work, fence maintenance and wildlife
+        monitoring across the reserve.
+      </p>
+      {/* PLACEHOLDER (plan §6.2, open): the fuller conservation story, once the reserve approves it. */}
+    </div>
+
+    <div class="mt-10 max-w-3xl">
+      <div class="logblock logblock--safety">
+        <p class="logblock__kicker">Safety</p>
+        <h2 class="logblock__title">{safety.title}</h2>
+        <p class="logblock__body">{safety.body}</p>
+      </div>
+    </div>
+  </Section>
+
+  <Section bg="earth" space="md" labelledby="discover-cta-heading">
+    <div class="max-w-3xl">
+      <h2 id="discover-cta-heading" class="font-display text-3xl text-cream sm:text-4xl">
+        See it for yourself
+      </h2>
+      <p class="mt-5 max-w-2xl font-body leading-relaxed text-cream/85">
+        Walk out at dawn or dusk with two trail guides, or take a guided game drive.
+      </p>
+      <div class="mt-8 flex flex-wrap gap-4">
+        <a href={withBase('/experiences')} class="btn btn-primary">See the experiences</a>
+        <a href={withBase(bookHref)} class="btn btn-ghost">Book Now</a>
+      </div>
+    </div>
+  </Section>
+</Layout>
