@@ -6,14 +6,16 @@
 >
 > **Authoritative source documents (current):** `Memorandum to Francois 16 September.pdf` (15 September 2026 — **governs the website**) and `RoiSan Walking Trails Business Plan 10 September 2026.pdf` (5 September 2026 — internal context only). The June 2026 memo and May 2026 business plan they replace are historical.
 >
-> ⚠ **Commercial model v4 (15 September 2026) supersedes the product, pricing and availability rules stated in Parts 1, 7, 8, 9, 10 and 12 below.** Those parts have been updated in place where they were wrong, but **Part 17 is the canonical specification** of what the site now sells, how it is priced and how a departure forms. Where anything earlier in this file disagrees with Part 17, Part 17 wins.
+> ⚠⚠ **Experience model (17 December 2026) supersedes commercial model v4.** The 3-night trail retires; Rooiberg Wander now sells guided experiences and optional bush hospitality only, and accommodation is booked with the lodges. **Part 19 is canonical** for what is sold, how it is priced, how capacity works and the new page structure, and it overrides Part 17 and every rule below that describes the trail. Build plan: `docs/plans/experience-only-build-plan.md`. Until the rebuild ships, the live trail code still exists; Part 19 lists which rules are retired.
+>
+> ⚠ *(Historical, superseded by Part 19)* **Commercial model v4 (15 September 2026) supersedes the product, pricing and availability rules stated in Parts 1, 7, 8, 9, 10 and 12 below.** Those parts have been updated in place where they were wrong, but **Part 17 is the canonical specification** of what the site now sells, how it is priced and how a departure forms. Where anything earlier in this file disagrees with Part 17, Part 17 wins.
 
 ---
 
 ## Part 0 — How to use this file
 
 - This file is **binding**. When it conflicts with your instinct, it wins.
-- **Internal precedence**: build mechanics → Parts 1–7, 13–14; anything visual → Part 5; exact content/keywords → Parts 8 & 10; **security always wins** → Part 11; booking architecture → Part 9; **anything commercial (product, price, availability) → Part 17, which overrides every other Part**.
+- **Internal precedence**: build mechanics → Parts 1–7, 13–14; anything visual → Part 5; exact content/keywords → Parts 8 & 10; **security always wins** → Part 11; booking architecture → Part 9; **anything commercial (product, price, availability, capacity) → Part 19, which overrides every other Part including Part 17**.
 - **Plan before building.** State a one-paragraph plan per page/component, then build.
 - **Verify before claiming done.** Run `npm run verify` after every page/change and fix everything before moving on. Never report a task complete on an unverified build.
 - **Stay faithful.** Don't invent facts, prices, dates, properties, amenities, testimonials, or imagery the brief doesn't contain. Missing detail → labelled placeholder + an "Open questions" note at the end of your turn. Never fabricate.
@@ -22,7 +24,7 @@
 > **Note on referenced files (v2.1).** The former `TECHNICAL_SPEC.md`, `DESIGN.md`, `SECURITY.md`, `SEO.md`, and `KEYWORD_MAP.md` were **merged into this file** and no longer exist as build inputs. Their content now lives here: exact copy/data/acceptance criteria → **Part 8** (and per-page meta → **§8.8**); alt text → **§8.7/§5.8**; visual bible → **Part 5**; security → **Part 11**; SEO → **Part 10**; keywords → **§10.11**. Any standalone copies of those files kept in the repo for history are **non-authoritative**; where they conflict with this file, **this file wins** (each carries a "Superseded" banner). Do not treat their cross-references to `TECHNICAL_SPEC.md` as a missing dependency — that content is **§8** here.
 
 **Map of this document**
-1. Mission, non-negotiables &amp; scope · 2. Tech stack · 3. Commands, env &amp; Definition of Done · 4. Project structure · 5. Design system (visual bible) · 6. Build order · 7. Component contracts · 8. Content &amp; data (per-page) · 9. **Booking system (Paystack + Supabase)** · 10. SEO, AI visibility &amp; keyword map · 11. **Security (OWASP + payments + data)** · 12. Content fidelity guardrails · 13. Workflow &amp; git · 14. When to ask · 15. Consolidated pre-launch checklist · 16. Reconciliation log · **17. Commercial model v4 (canonical: what is sold, what it costs, how a departure forms)** · 18. AI marketing team (drafts only; a person approves everything).
+1. Mission, non-negotiables &amp; scope · 2. Tech stack · 3. Commands, env &amp; Definition of Done · 4. Project structure · 5. Design system (visual bible) · 6. Build order · 7. Component contracts · 8. Content &amp; data (per-page) · 9. **Booking system (Paystack + Supabase)** · 10. SEO, AI visibility &amp; keyword map · 11. **Security (OWASP + payments + data)** · 12. Content fidelity guardrails · 13. Workflow &amp; git · 14. When to ask · 15. Consolidated pre-launch checklist · 16. Reconciliation log · **17. Commercial model v4 (canonical: what is sold, what it costs, how a departure forms)** · 18. AI marketing team (drafts only; a person approves everything) · **19. Experience model (canonical from 17 December 2026; overrides Part 17)**.
 
 ---
 
@@ -63,7 +65,7 @@ Every output must be:
 - **Payments:** **Paystack** — hosted checkout via redirect to the transaction `authorization_url` (card data never touches our servers → PCI **SAQ-A**). Call the Paystack REST API **server-side with `fetch`** (no heavyweight SDK dependency needed). Webhooks are verified with **HMAC-SHA512 of the raw body using the secret key** (`x-paystack-signature`). Processor-abstracted via `lib/payments.ts` (Part 9).
 - **Islands (now three):** `MobileMenu`, `InquiryForm` (optional "enquire" path), and `BookingWidget`. Prefer Astro **View Transitions** + CSS/Tailwind transitions over a JS animation library; add Framer Motion only with justification. (Hosted-checkout redirect means little/no payment JS on our pages.)
 - **Images:** `astro:assets` (`<Image>`/`<Picture>`), AVIF + WebP, explicit `width`/`height` (prevents CLS).
-- **Fonts:** self-host with Fontsource — `@fontsource/playfair-display` (display) + `@fontsource-variable/inter` (body). No Google Fonts CDN link.
+- **Fonts:** self-host with Fontsource — `@fontsource-variable/fraunces` (display) + `@fontsource-variable/inter` (body). No Google Fonts CDN link. *(Corrected December 2026: the site has used Fraunces since the design pass; earlier revisions said Playfair Display.)*
 - **SEO:** `@astrojs/sitemap` (exclude api/booking-confirm routes), per-page metadata + OG/Twitter, JSON-LD, `robots.txt`, `llms.txt`.
 - **Deploy:** static marketing output + SSR adapter for dynamic routes; `site` set in `astro.config.mjs`.
 
@@ -83,7 +85,7 @@ npm i tailwindcss @tailwindcss/vite   # Tailwind v4: then add tailwindcss() to `
                                       # "Do NOT use @astrojs/tailwind" rule and breaks the CSS-first @theme tokens.
 npx astro add sitemap
 npx astro add vercel              # OR: npx astro add netlify  (server adapter for booking)
-npm i @fontsource/playfair-display @fontsource-variable/inter
+npm i @fontsource-variable/fraunces @fontsource-variable/inter
 npm i @supabase/supabase-js       # Paystack uses the REST API via fetch — no payment SDK needed
 npm i -D @tailwindcss/typography prettier prettier-plugin-astro @lhci/cli @axe-core/cli
 ```
@@ -206,7 +208,7 @@ Brand personality: raw yet refined · cinematic &amp; atmospheric · exclusive &
 - Always ask: "Could this exist on any generic travel site?" If yes → redesign.
 
 ### 5.3 Typography
-- **Display/headings:** Playfair Display (or an equally characterful serif). Large sizes, generous tracking on hero headlines, strong weight/size contrast. Tight line-height (~1.05–1.08).
+- **Display/headings:** Fraunces (variable; `--font-display`). Large sizes, generous tracking on hero headlines, strong weight/size contrast. Tight line-height (~1.05–1.08).
 - **Body/UI:** Inter (variable, self-hosted) — body only; excellent rendering, pairs with the display face. Line-height 1.5–1.7.
 - **Hierarchy:** rhythm and breathing room; use size, weight, **and colour** for hierarchy. Mobile: slightly tighter tracking/line-height.
 
@@ -265,7 +267,7 @@ Foundations first, conversion + payments last. Verify (`npm run verify`) after e
 
 Reusable, typed (TS interfaces). Treatment per Part 5.
 - **`Nav` + `MobileMenu`** — see 5.6. Driven by `site.ts`.
-- **`Hero`** — full-bleed image, scrim, Playfair headline, hook tagline, **primary ochre + understated secondary CTA** (`.btn` primitives, not pills).
+- **`Hero`** — full-bleed image, scrim, Fraunces headline, hook tagline, **primary ochre + understated secondary CTA** (`.btn` primitives, not pills).
 - **`StatsBar`** — four stats from `site.ts`: `3 Nights · 3 Days Walking · 3 Private Dedicated Lodges · Max 8 Guests per Departure`.
 - **`ItineraryTimeline`** — maps `itinerary.ts`; vertical desktop+mobile; organic markers; per-day accent; Day 1 "No walking"; Day 4 immediate departure.
 - **`DayCard`** — props: `day`, `title`, `distanceKm` (null = no walking), `from?`, `to?`, `description`, `colorVar?`.
@@ -764,3 +766,41 @@ Seven saved Claude agents ("employees") draft marketing for the owner. **They ne
 **Setup (once).** Apply `0021_marketing.sql`, `0022_marketing_photos_audit.sql`, `0023_marketing_post_format.sql` `0024_marketing_publish.sql`, `0025_marketing_blog.sql` and `0026_marketing_photo_bans.sql`; set `META_ACCESS_TOKEN` and `META_PAGE_ID` in Vercel for the Post button; add `marketing` to Supabase Settings > API > Exposed schemas; set `MARKETING_TOOLS_TOKEN` in Vercel and GitHub secrets; run the workflow manually with job `sync` and `dry_run` unticked; review a week of dry-run output before setting `MARKETING_LIVE`.
 
 **Verification:** `npx tsx scripts/verify-marketing.mjs` (code rules unit cases, the 0021 and 0022 schema against `db.types.ts`, the tool server's six tools, per-employee auth and tool scoping, the skill upload wiring, the agents' models and caps, the workflow's dry-run default and schedules, the photo library and the upload checks).
+
+---
+
+## Part 19: Experience model (canonical from 17 December 2026)
+
+> **Overrides Part 17 and every earlier rule that describes the 3-night trail.** Source: owner decisions of 17 December 2026 and the design spec "RoiSan Website: Extracted User Stories, Design Notes & Technical Specs". Full plan, phases and open questions: `docs/plans/experience-only-build-plan.md`.
+
+**Principle.** Rooiberg Wander is the commercial gateway to experiencing RoiSan Reserve, not the booking website for four separate lodges.
+
+### 19.1 What is sold
+- **Guided experiences:** Dawn Wander, Dusk Wander (walks), Guided Game Drive. Each booking line is a **private departure** for one group of up to 8.
+- **Optional bush hospitality**, always attached to an experience: Bush Breakfast (Dawn Wander), Drinks & Sundowners and Bush Braai (Dusk Wander, Game Drive). The name "Bush Braai" is an open question (build plan, section 13).
+- **Not sold:** accommodation of any kind. The four lodges (Temminck's Lodge, Tented Camp, Oukraal, Rustwood; spelling open) are a directory with outbound links to their own booking sites. Rooiberg Wander never shows lodge rates or availability and never takes payment for a stay.
+- **Retired:** the 3-night all-inclusive trail and the hidden SADC self-catered trail, with their rates, SADC discount, taper, windows, deposit split and booking widget.
+
+### 19.2 Pricing (server is the only price authority, as before)
+- R795 per person per experience; **minimum charge R3,180 per departure** (the price of 4). Charge = `max(R3,180, R795 x participants)`. Game drive minimum to confirm.
+- Hospitality per participant on the activity: Breakfast R245, Sundowners R195, Braai R395. The server refuses an add-on on an incompatible activity.
+- VAT-inclusive; cents on the server; floor to the rand. Paid in full at booking. Discount codes off for experiences by default.
+- All prices live in `src/data/experiences.ts` and `src/data/hospitality.ts` and render from there; no page may hardcode them.
+
+### 19.3 Capacity and timetable
+- Per date, two periods (morning, afternoon), each with a pool of guides and vehicles. **A walk uses 2 guides** (legal requirement: the Two-Man Rule stays mandatory and prominent); **a drive uses 1 guide and 1 vehicle**. Starting pool: 4 guides, 2 vehicles (`src/data/timetable.ts`, per weekday; rota open).
+- Enforced in Postgres (advisory lock per date and period, a guard trigger summing guides and vehicles), as `bookings_slot_guard` did for the trail.
+- Three seasonal timetables tied to daylight at Rooiberg (walks start after first light and end before sunset). Times live in `timetable.ts`; the plan, section 7.4, has the table.
+
+### 19.4 Pages and URLs
+Nav: Home · Discover RoiSan · Experiences · Where to Stay · Plan Your Visit · **Book Now**. Journal (`/blog`) in the footer. New: `/discover-roisan`, `/experiences`, `/experiences/[slug]`, `/itineraries`, `/book`. Kept URLs, new content: `/`, `/accommodation` (Where to Stay), `/logistics` (Plan Your Visit), `/blog`, `/privacy`. 301s at relaunch: `/the-trail` → `/experiences`, `/rates` → `/book`, `/how-pricing-works` → `/experiences`, `/sadc-slackpacking` → `/`.
+
+### 19.5 Rules retired, changed and kept
+- **Retired:** "the public site sells ONE product"; the hidden-product rules (self-catering may now be named: the lodges are self-catering); "no per-night figure" (moot: no stays are sold); the SADC disclosure rules; the 8.x page contracts for the trail; Part 17 in full; the trail verify scripts once the trail code is removed.
+- **Changed:** content fidelity now follows Part 19 and the build plan rather than the 15 September memo. `brand-rules.ts`, `verify-surfaces.mjs`, the rooiberg-brand skill and the marketing facts pack must be brought in line before `MARKETING_LIVE` is switched back on.
+- **Kept unchanged:** Part 5 (visual bible: the original fonts, tokens and mobile-first approach; no new identity), Part 11 (security), the Two-Man Rule messaging, no em or en dashes, plain classy English, the static-SVG-only map, `astro:assets` imagery, the verify-before-done discipline.
+
+### 19.6 Holding pages (temporary)
+`src/middleware.ts` serves the holding pages while the rebuild runs, with `output: 'server'` in `astro.config.mjs`: every public page answers 503 + Retry-After, and from 2026-12-28 (SAST) the home page answers 200 with an indexable holding page. Admin, `/api/`, Actions, booking callbacks, token links, assets, robots, sitemaps and `llms.txt` pass through. Remove both at relaunch.
+
+Open questions (game drive minimum, guide rota, "Bush Braai", lodge names and links, Tented Camp, ages and fitness, refunds and weather, levies, menus and lead time, booking window, day visitors, company name and VAT number, discount codes, breakfast after a morning drive): the build plan, section 13, with the default used until each is answered.
